@@ -2,6 +2,16 @@
 
 Baseline: Home Assistant 2026.10.2 / frontend 20260930.4. The package was activated in a live installation with outputs blocked and mapped only to virtual test switches. Full configuration validation, original worker dry-runs, STOP and Master OFF were checked during development. Later localization checks did not change watering settings or mappings.
 
+## Home Assistant 2026.11.3 compatibility
+
+On 2026-11-29, repository revision `69323883292333f582c63e70bfdd54ff808dc374` was checked in an isolated Python 3.14 / Home Assistant 2026.11.3 environment:
+
+- `python -m pytest tests/hacs -q`: 29 passed, including native EN/PL package configuration checks.
+- `python tools/test_runtime.py`: 19 passed, covering three 16-zone virtual cycles, cleanup, cancellation, dry-run, Master OFF, manual watering and watchdog recovery.
+- Portable publication, localization and decision contracts passed.
+
+These checks did not exercise physical valves or validate rendering in the HA 2026.11 frontend. No irrigation engine change was required by this compatibility review. CI now runs the native installer suite, runtime, decision and output-mode race checks against both 2026.10.2 and 2026.11.3. Each workflow run establishes results only for its own commit.
+
 ## Portable publication checks
 
 Python 3.10+ and Node.js (tested locally with Python 3.12 and Node 24):
@@ -21,7 +31,7 @@ The publication check parses all 29 engine/logging packages, verifies package-re
 
 ## Native isolated fixtures
 
-The native fixture scripts in `tools/test_*.py` (other than localization) require an isolated **Python 3.14 / Home Assistant 2026.10.2** environment. They create local state, use a fixed virtual-switch allowlist and do not load the installation's real MQTT, HTTP, shell or valve integrations. Do not run them in a production HA Python environment.
+The native fixture scripts in `tools/test_*.py` (other than localization) require an isolated **Python 3.14 / Home Assistant 2026.10.2 or 2026.11.3** environment. They create local state, use a fixed virtual-switch allowlist and do not load the installation's real MQTT, HTTP, shell or valve integrations. Do not run them in a production HA Python environment.
 
 Typical isolated invocation:
 
@@ -45,9 +55,9 @@ Other fixtures cover weather calendars, units, missing data, synchronization, hi
 - Wider UI coverage and occasional isolated-frontend latency observations from development are not claimed resolved by publishing this fork.
 - `live_native_loader_equality: false` in a portable build manifest means that the offline builder did not validate a particular target HA installation. Live verification is installation-specific and is not copied as a guarantee for other users.
 
-## HACS installation assistant
+## Marketplace installation assistant
 
-In an isolated Python 3.14 environment with `homeassistant==2026.10.2 pytest pytest-asyncio`, run `python -m pytest tests/hacs -q`. The suite validates original-source identity, native package configuration in EN/PL, real config/options flows with frontend setup stubbed, existing state preservation, explicit acknowledgment, active-watering checks, lazy resource loading, interrupted staging/retry and managed-file protection. It does not operate physical valves or claim a completed user migration. CI also rebuilds the deterministic HACS bundle and rejects drift from the committed payload.
+In an isolated Python 3.14 environment with `homeassistant==2026.10.2 pytest pytest-asyncio` (or `homeassistant==2026.11.3`), run `python -m pytest tests/hacs -q`. The suite validates original-source identity, native package configuration in EN/PL, real config/options flows with frontend setup stubbed, existing state preservation, explicit acknowledgment, active-watering checks, lazy resource loading, interrupted staging/retry and managed-file protection. It does not operate physical valves or claim a completed user migration. CI also rebuilds the deterministic Marketplace bundle and rejects drift from the committed payload.
 
 ## Entity picker and appearance
 
