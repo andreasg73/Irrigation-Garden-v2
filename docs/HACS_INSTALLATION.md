@@ -8,11 +8,11 @@ For HA 2026.11+, use Marketplace; on HA 2026.10.2 the community installer is cal
 
 ### Co instaluje Marketplace
 
-To **ten sam opublikowany silnik i oryginalny panel** Irrigation Garden v2: 29 pakietów YAML, gotowy panel EN/PL i te same identyfikatory `irrigation_*`. Integracja `irrigation_garden` jest pomocnikiem instalacji. Nie zastępuje silnika innym sterownikiem. Wersja pomocnika: **0.3.0b1 (beta)**, Home Assistant **2026.10.2 lub nowszy**; testy wykonano na 2026.10.2.
+To **ten sam opublikowany silnik i oryginalny panel** Irrigation Garden v2: 29 pakietów YAML, gotowy panel EN/PL i te same identyfikatory `irrigation_*`. Integracja `irrigation_garden` jest pomocnikiem instalacji. Nie zastępuje silnika innym sterownikiem. Wersja pomocnika: **0.4.0**, Home Assistant **2026.10.2 lub nowszy**; testy wykonano na 2026.10.2 i 2026.11.3.
 
 Repozytorium dodaje się jako **niestandardowe repozytorium Marketplace**, typ **Integration**. Nie jest to deklaracja przyjęcia projektu do domyślnego katalogu Marketplace. Marketplace pobiera integrację wraz z kompletnym pakietem silnika i panelu. Od 0.2.0b1 pomocnik udostępnia też moduł wyszukiwania encji i jasnego/ciemnego wyglądu oraz rejestruje tylko własny zasób Lovelace (listy YAML pozostają ręczne). Zobacz [nowe kontrolki](ENTITY_PICKER_AND_APPEARANCE.md). Jednorazowe włączenie pakietów YAML wymaga wpisu w konfiguracji HA. Nie edytujemy automatycznie `configuration.yaml` ani `.storage`.
 
-Gałąź domyślna to **`main`**. Wersja rozwojowa **`0.3.0b1` (beta)** zawiera wszystkie scalone poprawki, wyszukiwanie encji, jasny/ciemny wygląd oraz diagnostykę pogody. Diagnostyka pokazuje wartości i jednostki, brakujące lub niedostępne źródła i czas ostatniego raportu do HA, osobno od zmiany wartości. Zobacz [źródła i diagnostykę pogody](../Weather%20Sensors.md#polski). Opublikowano pierwsze [wydanie GitHub Release `0.3.0b1`](https://github.com/andreasg73/Irrigation-Garden-v2/releases/tag/0.3.0b1), oznaczone jako beta. Odśwież repozytorium w Marketplace, w razie potrzeby włącz pokazywanie wersji beta i wybierz `0.3.0b1`. Wybór gałęzi `main` nadal oznacza bieżący commit rozwojowy.
+Gałąź domyślna to **`main`**. Numerowane [wydanie GitHub Release **0.4.0**](https://github.com/andreasg73/Irrigation-Garden-v2/releases/tag/0.4.0) zawiera scalone poprawki, dziennik decyzji, stale widoczne przyciski zasilania i STOP, wyszukiwanie encji, jasny/ciemny wygląd oraz diagnostykę pogody. Odśwież dane repozytorium w Marketplace i wybierz **0.4.0**; nie trzeba włączać wersji beta. Wybór `main` nadal oznacza bieżący commit rozwojowy i może pokazywać skrót zamiast numeru. Zobacz [źródła i diagnostykę pogody](../Weather%20Sensors.md#polski).
 
 ### Pierwsza instalacja
 
@@ -58,11 +58,11 @@ Usunięcie integracji albo pobrania Marketplace **nie usuwa aktywnych pakietów,
 
 ### What Marketplace installs
 
-The installer delivers **the same published original engine and dashboard**: 29 YAML packages, compiled EN/PL dashboards and unchanged `irrigation_*` IDs. It is an installation assistant, not a replacement controller. Assistant version **0.3.0b1 (beta)**, minimum Home Assistant **2026.10.2**; tested on 2026.10.2.
+The installer delivers **the same published original engine and dashboard**: 29 YAML packages, compiled EN/PL dashboards and unchanged `irrigation_*` IDs. It is an installation assistant, not a replacement controller. Assistant version **0.4.0**, minimum Home Assistant **2026.10.2**; tested on 2026.10.2 and 2026.11.3.
 
 Use this repository as a Marketplace **custom repository**, category **Integration**. This does not imply acceptance into Marketplace's default catalog. One explicit YAML package include is required; global configuration and `.storage` are never automatically edited.
 
-The default branch is **`main`**. Development version **`0.3.0b1` (beta)** contains all merged fixes, searchable entity assignment, light/dark appearance and weather-source diagnostics. Diagnostics show values/units, missing or unavailable sources, and actual last reports to HA separately from state updates. See [weather sources and diagnostics](../Weather%20Sensors.md#english). The first [GitHub Release `0.3.0b1`](https://github.com/andreasg73/Irrigation-Garden-v2/releases/tag/0.3.0b1) is published as a pre-release. Refresh the repository in Marketplace, enable beta releases if needed and select `0.3.0b1`. Selecting `main` still downloads current development commits.
+The default branch is **`main`**. The numbered [GitHub Release **0.4.0**](https://github.com/andreasg73/Irrigation-Garden-v2/releases/tag/0.4.0) contains the merged fixes, decision journal, permanent power and STOP controls, searchable entity assignment, light/dark appearance and weather diagnostics. Refresh repository data in Marketplace and select **0.4.0**; beta releases do not need to be enabled. Selecting `main` still tracks development commits and can display a commit hash. See [weather sources and diagnostics](../Weather%20Sensors.md#english).
 
 ### Installation
 
