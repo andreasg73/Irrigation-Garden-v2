@@ -1,6 +1,14 @@
-# Irrigation Garden v2 — development, 2026-10-25
+# Irrigation Garden v2 — changelog
 
-## Unreleased — 0.4.0b1
+## 0.4.0 — 2026-11-29
+
+Published as a regular GitHub Release with matching tag, integration manifest and installer version. Select **0.4.0** in Marketplace to follow numbered releases; `main` continues to track development commits. This release includes the changes below since 0.3.0b1.
+
+- Keep the system toggle and red STOP button visible while idle, waiting and watering; increase touch targets to at least 52 px.
+- STOP calls the existing cancellation script independently of cycle flags.
+- Collapse unused activity/history rows, wrap last-run captions and zone names, and align today/yesterday columns on mobile.
+- Rebuild both EN/PL dashboards and the Marketplace bundle; add mobile control regression contracts.
+- Use patch numbers for fixes (0.4.1, 0.4.2) and minor numbers for new features (0.5.0). See [release procedure](docs/RELEASING.md).
 
 - Use Marketplace in current installation guides; retain HACS filenames and explain the HA 2026.10.2 naming fallback.
 
