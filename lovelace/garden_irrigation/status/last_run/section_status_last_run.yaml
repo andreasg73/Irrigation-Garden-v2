@@ -51,8 +51,8 @@ entities:
       action: none
     styles:
       grid:
-        - grid-template-areas: '"n l"'
-        - grid-template-columns: min-content 1fr
+        - grid-template-areas: '"n" "l"'
+        - grid-template-columns: minmax(0, 1fr)
         - grid-template-rows: min-content
       card:
         - font-size: 16px
@@ -60,9 +60,18 @@ entities:
         - color: var(--secondary-text-color)
         - padding: 0.5em 0em 0em 10px
         - background: none
+        - border: none
+        - box-shadow: none
       label:
+        - white-space: normal
+        - text-align: left
+        - overflow-wrap: anywhere
         - justify-self: start
       name:
+        - white-space: normal
+        - text-align: left
+        - overflow-wrap: anywhere
+        - justify-self: start
         - color: var(--primary-text-color)
 
   #=== LAST RUN TOTAL WATERING TIME
@@ -86,8 +95,8 @@ entities:
       action: none
     styles:
       grid:
-        - grid-template-areas: '"l n"'
-        - grid-template-columns: min-content 1fr
+        - grid-template-areas: '"l" "n"'
+        - grid-template-columns: minmax(0, 1fr)
         - grid-template-rows: min-content
       card:
         - font-size: 14px
@@ -96,9 +105,15 @@ entities:
         - padding: 0em 0em 0em 10px
         - margin-top: -0em
         - background: none
+        - border: none
+        - box-shadow: none
       name:
         - justify-self: start
       label:
+        - white-space: normal
+        - text-align: left
+        - overflow-wrap: anywhere
+        - justify-self: start
         - color: var(--primary-text-color)
 
   #=== ZONE DETAILS
