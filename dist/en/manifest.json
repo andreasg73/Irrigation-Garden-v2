@@ -209,20 +209,20 @@
     },
     {
       "path": "lovelace/garden_irrigation/status/current/section_status_current_status.yaml",
-      "sha256": "f895d5bb111e3ead9138a1813a54aebdc615aed63b44c12dc9178eeed6aa65ee",
-      "normalized_text_sha256": "1a11d3e2436cf54ae13570e52623801002a60a1f1c60e568886c793bcdd8d13d",
+      "sha256": "c4d2cf6c4cb525add8d8dbe1853a87cf68d5255197779c6565c3d712d8f81fdf",
+      "normalized_text_sha256": "4d53b461389e8eae60a854059d5fd776221ae77d161e5655c2d05e660a24ac23",
       "used_by_main": true
     },
     {
       "path": "lovelace/garden_irrigation/status/history/item_status_history_line.yaml",
-      "sha256": "45605bf799647b4145b44ff2dd88745727fcf972f03fe881a0122369da64e366",
-      "normalized_text_sha256": "4b936f6c844ce188f611527046ac08827957f90b5f78f9ebbbbad776114fe472",
+      "sha256": "23a94718a9c59955d123eab2a56e22e2e02947169e91b02d6ce95985f3bb8536",
+      "normalized_text_sha256": "c2e740f7ea101861aff740bd39994e634c7b21c7629fc9ee6d23bc63048ba927",
       "used_by_main": true
     },
     {
       "path": "lovelace/garden_irrigation/status/history/section_status_history.yaml",
-      "sha256": "b2442682efba4f52b4093c4f704b92a09ae89a5613066e3b60f2e9615e61d939",
-      "normalized_text_sha256": "6cb5d88d9582e9d0d2ef77ee80045d1f86b0fa64b487803daf2d588999a2b691",
+      "sha256": "01eb898a143bdcf0e322b73d921dfa15b3c71ff10a7f8ee576cabecf2c8547bc",
+      "normalized_text_sha256": "5420c29381b615f5d0bba3bc14f7463bbfeeac3239ec4889ffe85d0df032c815",
       "used_by_main": true
     },
     {
@@ -233,14 +233,14 @@
     },
     {
       "path": "lovelace/garden_irrigation/status/last_run/item_status_last_run_line.yaml",
-      "sha256": "78f70095e85d25ec7dba3bf5e85230803425fd628c4fbd5d121b63b84c5f966b",
-      "normalized_text_sha256": "5e9b64de9af416f0faf7f441383da1303b23ddf8de1b17af4bd3b142a15e0911",
+      "sha256": "957f39a258359e1b7b478bf12cce1289bce74a23e91ee61d62fbab6e0e49664d",
+      "normalized_text_sha256": "a93b04442dc623331c4bd4776cf60da1e631d710d25ae2d44d534c858b2089f3",
       "used_by_main": true
     },
     {
       "path": "lovelace/garden_irrigation/status/last_run/section_status_last_run.yaml",
-      "sha256": "3239d89486cbb5afc9e600b0c7b2e76e4071ef6b0e0ec85ae47ce68c6b6b36d5",
-      "normalized_text_sha256": "12101db2cbdb595a170a4e4dba710e71e5351c6339d11d78827dad4acae9061c",
+      "sha256": "37db376cfd30fc138b4c2573d2adb661e3049e2237c999d87426f92a338d9bb3",
+      "normalized_text_sha256": "5f81f58cf056a80279fb164fe4fc1c975ef90a990bdfe94a1a12dfa4049cb4a7",
       "used_by_main": true
     },
     {
@@ -251,8 +251,8 @@
     },
     {
       "path": "lovelace/garden_irrigation/status/section_status_header.yaml",
-      "sha256": "c8bee95575b461cf916a16e6f85603ab1490450aea6159e8029e90f5bd4b179a",
-      "normalized_text_sha256": "379cb224140ace7fb7662c7b0d969c2f27710d18855544cbe4f0f2f34e005478",
+      "sha256": "d589c375f4548e74ae6a239a3a6a3af14482c19a2fdf6d1cc56dd7dc996b35f7",
+      "normalized_text_sha256": "64dc8ac6afd0d204505effdc8a3028ade402cd16a04239d46f2b91837372ad06",
       "used_by_main": true
     },
     {
@@ -263,18 +263,18 @@
     }
   ],
   "catalogs": {
-    "en.ini": "b7a0e69bc5d8e5b385733df45b0398abe54ef72d74795c7a88f2695dfe1fa450"
+    "en.ini": "fa83c2c740b682269212bc192eec3f8a69b9a123d1a9124921b6a850c94d4a24"
   },
-  "semantic_sha256": "58f616f206b8efd9ab933fcbdc5975b9852356a7f1b2f65a4ef7161ee5a0bfa5",
-  "english_semantic_sha256": "405730baf93b6ddd00dc288a502dee39762ae08dfb461bc34918513cad79a8cb",
+  "semantic_sha256": "9c08cbac91001cf3e3a9ed421c074264884ebe7b832d4f77299e4931633fc7e6",
+  "english_semantic_sha256": "4c8173179eef5538570dbd337db8308caf5942259ee55a7d542ea8dc627baf35",
   "generated": {
     "irrigation_dashboard.json": {
-      "bytes": 1156592,
-      "sha256": "8dab0dc4aa6771ae1528cd58b88f88f39e6dac36b51ed627789d2135f5fc99b8"
+      "bytes": 1166732,
+      "sha256": "c0b46a7f3446c2947ff92d0d4e8af533208749fa3aafc66d78a81c656bc4a596"
     },
     "irrigation_dashboard.yaml": {
-      "bytes": 817000,
-      "sha256": "a8ad9947a51b307589b5fb8b927cd59dfee2e57b659cf47bbd7cfa8994b1d9a2"
+      "bytes": 824304,
+      "sha256": "15f9baf56a80280cd57064cb1de8cc31a12b9a33d8159d1d99603918cc34da0a"
     }
   },
   "checks": {
@@ -306,7 +306,7 @@
   },
   "localization": {
     "language": "en",
-    "catalog_messages": 325,
+    "catalog_messages": 326,
     "fallback_keys": [],
     "changed_fields": 0
   },

@@ -25,7 +25,7 @@ entities:
         styles:
           grid:
             - grid-template-areas: '"blank today yesterday"'
-            - grid-template-columns: 25% 25% min-content
+            - grid-template-columns: minmax(0, 1fr) 72px 72px
             - grid-template-rows: 1fr
           card:
             - background: none
