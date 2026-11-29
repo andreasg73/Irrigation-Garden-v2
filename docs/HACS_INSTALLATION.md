@@ -1,21 +1,23 @@
-# Install the original Irrigation Garden through HACS
+# Install the original Irrigation Garden through Marketplace
+
+For HA 2026.11+, use Marketplace; on HA 2026.10.2 the community installer is called HACS. Technical paths and filenames retain their historical names. / W HA 2026.11+ używaj Marketplace; w HA 2026.10.2 instalator nazywa się HACS. Techniczne ścieżki i nazwy plików pozostają bez zmian.
 
 [Polski](#polski) · [English](#english)
 
 ## Polski
 
-### Co instaluje HACS
+### Co instaluje Marketplace
 
 To **ten sam opublikowany silnik i oryginalny panel** Irrigation Garden v2: 29 pakietów YAML, gotowy panel EN/PL i te same identyfikatory `irrigation_*`. Integracja `irrigation_garden` jest pomocnikiem instalacji. Nie zastępuje silnika innym sterownikiem. Wersja pomocnika: **0.3.0b1 (beta)**, Home Assistant **2026.10.2 lub nowszy**; testy wykonano na 2026.10.2.
 
-Repozytorium dodaje się jako **niestandardowe repozytorium HACS**, typ **Integration**. Nie jest to deklaracja przyjęcia projektu do domyślnego katalogu HACS. HACS pobiera integrację wraz z kompletnym pakietem silnika i panelu. Od 0.2.0b1 pomocnik udostępnia też moduł wyszukiwania encji i jasnego/ciemnego wyglądu oraz rejestruje tylko własny zasób Lovelace (listy YAML pozostają ręczne). Zobacz [nowe kontrolki](ENTITY_PICKER_AND_APPEARANCE.md). Jednorazowe włączenie pakietów YAML wymaga wpisu w konfiguracji HA. Nie edytujemy automatycznie `configuration.yaml` ani `.storage`.
+Repozytorium dodaje się jako **niestandardowe repozytorium Marketplace**, typ **Integration**. Nie jest to deklaracja przyjęcia projektu do domyślnego katalogu Marketplace. Marketplace pobiera integrację wraz z kompletnym pakietem silnika i panelu. Od 0.2.0b1 pomocnik udostępnia też moduł wyszukiwania encji i jasnego/ciemnego wyglądu oraz rejestruje tylko własny zasób Lovelace (listy YAML pozostają ręczne). Zobacz [nowe kontrolki](ENTITY_PICKER_AND_APPEARANCE.md). Jednorazowe włączenie pakietów YAML wymaga wpisu w konfiguracji HA. Nie edytujemy automatycznie `configuration.yaml` ani `.storage`.
 
-Gałąź domyślna to **`main`**. Wersja rozwojowa **`0.3.0b1` (beta)** zawiera wszystkie scalone poprawki, wyszukiwanie encji, jasny/ciemny wygląd oraz diagnostykę pogody. Diagnostyka pokazuje wartości i jednostki, brakujące lub niedostępne źródła i czas ostatniego raportu do HA, osobno od zmiany wartości. Zobacz [źródła i diagnostykę pogody](../Weather%20Sensors.md#polski). Opublikowano pierwsze [wydanie GitHub Release `0.3.0b1`](https://github.com/andreasg73/Irrigation-Garden-v2/releases/tag/0.3.0b1), oznaczone jako beta. Odśwież repozytorium w HACS, w razie potrzeby włącz pokazywanie wersji beta i wybierz `0.3.0b1`. Wybór gałęzi `main` nadal oznacza bieżący commit rozwojowy.
+Gałąź domyślna to **`main`**. Wersja rozwojowa **`0.3.0b1` (beta)** zawiera wszystkie scalone poprawki, wyszukiwanie encji, jasny/ciemny wygląd oraz diagnostykę pogody. Diagnostyka pokazuje wartości i jednostki, brakujące lub niedostępne źródła i czas ostatniego raportu do HA, osobno od zmiany wartości. Zobacz [źródła i diagnostykę pogody](../Weather%20Sensors.md#polski). Opublikowano pierwsze [wydanie GitHub Release `0.3.0b1`](https://github.com/andreasg73/Irrigation-Garden-v2/releases/tag/0.3.0b1), oznaczone jako beta. Odśwież repozytorium w Marketplace, w razie potrzeby włącz pokazywanie wersji beta i wybierz `0.3.0b1`. Wybór gałęzi `main` nadal oznacza bieżący commit rozwojowy.
 
 ### Pierwsza instalacja
 
 1. Wykonaj pełną kopię zapasową Home Assistanta. Na czas instalacji zatrzymaj podlewanie i zamknij zawory.
-2. W HACS otwórz menu → **Custom repositories / Niestandardowe repozytoria**. Dodaj `https://github.com/andreasg73/Irrigation-Garden-v2`, typ **Integration**. Pobierz **Irrigation Garden**. Jeśli HACS prosi o restart, wykonaj go przed dodaniem integracji.
+2. W Marketplace otwórz menu → **Custom repositories / Niestandardowe repozytoria**. Dodaj `https://github.com/andreasg73/Irrigation-Garden-v2`, typ **Integration**. Pobierz **Irrigation Garden**. Jeśli Marketplace prosi o restart, wykonaj go przed dodaniem integracji.
 3. Zainstaluj i zarejestruj zasoby: **button-card, card-mod, hui-element, config-template-card, mini-graph-card, state-switch**. Zainstaluj **Browser Mod**, dodaj jego integrację i moduł przeglądarki. Szczegóły i sprawdzone wersje: [dependencies.json](../dependencies.json). Samo pobranie Browser Mod nie wystarcza do obsługi okien panelu.
 4. **Ustawienia → Urządzenia i usługi → Dodaj integrację → Irrigation Garden**. Wybierz PL albo EN i adres panelu, domyślnie `irrigation-garden`. Adres musi zawierać myślnik. Kreator pokaże wykryte braki zależności i informację o istniejącym podlewaniu. To kontrola obecności zasobów, nie pełny test przeglądarki.
 5. Potwierdzenie przygotuje pliki w `/config/irrigation_garden/`. Następnie dodaj **jedną pozycję** do istniejącej mapy `homeassistant.packages`:
@@ -40,7 +42,7 @@ Przed restartem sprawdź konfigurację, a po restarcie porównaj liczbę stref, 
 
 ### Aktualizacja i zmiana języka
 
-Aktualizacja w HACS dostarcza nowy pomocnik i archiwum źródeł. Po restarcie wymaganym przez HACS otwórz **Opcje integracji Irrigation Garden** i potwierdź przygotowanie aktualizacji. Możesz też wybrać nowy język panelu. Kreator zapisuje nowy, kompletny katalog wersji, zachowuje poprzedni i na końcu atomowo przełącza plik `package.yaml`. Sprawdź konfigurację i uruchom HA ponownie. Nie stosuj przeładowań pojedynczych domen podczas podlewania.
+Aktualizacja w Marketplace dostarcza nowy pomocnik i archiwum źródeł. Po restarcie wymaganym przez Marketplace otwórz **Opcje integracji Irrigation Garden** i potwierdź przygotowanie aktualizacji. Możesz też wybrać nowy język panelu. Kreator zapisuje nowy, kompletny katalog wersji, zachowuje poprzedni i na końcu atomowo przełącza plik `package.yaml`. Sprawdź konfigurację i uruchom HA ponownie. Nie stosuj przeładowań pojedynczych domen podczas podlewania.
 
 Przygotowanie plików nie uruchamia zaworów i nie przeładowuje działającego silnika. Obowiązuje normalne zachowanie oryginalnych pakietów przy restarcie HA. Nowa wersja aktywuje się przy kolejnym odczycie YAML, także jeśli restart wykonasz później z innego powodu.
 
@@ -50,22 +52,22 @@ Nie edytuj plików w `irrigation_garden/releases/` ani wskaźnika `package.yaml`
 
 Poprzednie katalogi pozostają w `irrigation_garden/releases/`, a kopie starych wskaźników w `irrigation_garden/previous/`. Przy zatrzymanym podlewaniu możesz skierować wpis pakietu bezpośrednio na poprzedni `irrigation_garden/releases/<identyfikator>/package.yaml`, sprawdzić konfigurację i zrestartować HA. Pełna kopia HA pozostaje drogą odtworzenia ustawień.
 
-Usunięcie integracji albo pobrania HACS **nie usuwa aktywnych pakietów, ustawień ani zaworów**. Aby wyłączyć całe podlewanie: zatrzymaj cykle, zamknij zawory, usuń wpis pakietu z konfiguracji, sprawdź konfigurację i zrestartuj HA. Dopiero wtedy usuń pomocnik/HACS i zbędne pliki. Nie usuwaj innych pakietów pogodowych, jeśli korzystają z nich pozostałe części HA.
+Usunięcie integracji albo pobrania Marketplace **nie usuwa aktywnych pakietów, ustawień ani zaworów**. Aby wyłączyć całe podlewanie: zatrzymaj cykle, zamknij zawory, usuń wpis pakietu z konfiguracji, sprawdź konfigurację i zrestartuj HA. Dopiero wtedy usuń pomocnik/Marketplace i zbędne pliki. Nie usuwaj innych pakietów pogodowych, jeśli korzystają z nich pozostałe części HA.
 
 ## English
 
-### What HACS installs
+### What Marketplace installs
 
 The installer delivers **the same published original engine and dashboard**: 29 YAML packages, compiled EN/PL dashboards and unchanged `irrigation_*` IDs. It is an installation assistant, not a replacement controller. Assistant version **0.3.0b1 (beta)**, minimum Home Assistant **2026.10.2**; tested on 2026.10.2.
 
-Use this repository as a HACS **custom repository**, category **Integration**. This does not imply acceptance into HACS's default catalog. One explicit YAML package include is required; global configuration and `.storage` are never automatically edited.
+Use this repository as a Marketplace **custom repository**, category **Integration**. This does not imply acceptance into Marketplace's default catalog. One explicit YAML package include is required; global configuration and `.storage` are never automatically edited.
 
-The default branch is **`main`**. Development version **`0.3.0b1` (beta)** contains all merged fixes, searchable entity assignment, light/dark appearance and weather-source diagnostics. Diagnostics show values/units, missing or unavailable sources, and actual last reports to HA separately from state updates. See [weather sources and diagnostics](../Weather%20Sensors.md#english). The first [GitHub Release `0.3.0b1`](https://github.com/andreasg73/Irrigation-Garden-v2/releases/tag/0.3.0b1) is published as a pre-release. Refresh the repository in HACS, enable beta releases if needed and select `0.3.0b1`. Selecting `main` still downloads current development commits.
+The default branch is **`main`**. Development version **`0.3.0b1` (beta)** contains all merged fixes, searchable entity assignment, light/dark appearance and weather-source diagnostics. Diagnostics show values/units, missing or unavailable sources, and actual last reports to HA separately from state updates. See [weather sources and diagnostics](../Weather%20Sensors.md#english). The first [GitHub Release `0.3.0b1`](https://github.com/andreasg73/Irrigation-Garden-v2/releases/tag/0.3.0b1) is published as a pre-release. Refresh the repository in Marketplace, enable beta releases if needed and select `0.3.0b1`. Selecting `main` still downloads current development commits.
 
 ### Installation
 
 1. Back up HA, stop irrigation and close mapped valves.
-2. HACS → menu → **Custom repositories** → `https://github.com/andreasg73/Irrigation-Garden-v2` → **Integration**. Download **Irrigation Garden**. Restart first if HACS requests it.
+2. Marketplace → menu → **Custom repositories** → `https://github.com/andreasg73/Irrigation-Garden-v2` → **Integration**. Download **Irrigation Garden**. Restart first if Marketplace requests it.
 3. Install/register **button-card, card-mod, hui-element, config-template-card, mini-graph-card, state-switch**. Install and configure **Browser Mod**, including its integration, popup service and frontend module. See the tested versions in [dependencies.json](../dependencies.json).
 4. **Settings → Devices & services → Add integration → Irrigation Garden**. Select EN/PL and a hyphenated dashboard URL, normally `irrigation-garden`. Review missing prerequisites. Presence checks are not a full browser compatibility test.
 5. Confirm preparation, then merge this entry into your **existing** `homeassistant.packages` mapping:
@@ -84,12 +86,12 @@ The default branch is **`main`**. Development version **`0.3.0b1` (beta)** conta
 
 ### Updates, rollback and removal
 
-After a HACS update and any requested restart, use the integration's **Options** to prepare the new original packages or change panel language. Preparation retains prior releases and old include pointers, then atomically switches `irrigation_garden/package.yaml`. Validate YAML and restart HA to apply. Preparation itself sends no actuator commands and reloads no running engine. Normal original-package startup behavior still applies on restart; any later HA YAML load can activate the prepared version.
+After a Marketplace update and any requested restart, use the integration's **Options** to prepare the new original packages or change panel language. Preparation retains prior releases and old include pointers, then atomically switches `irrigation_garden/package.yaml`. Validate YAML and restart HA to apply. Preparation itself sends no actuator commands and reloads no running engine. Normal original-package startup behavior still applies on restart; any later HA YAML load can activate the prepared version.
 
-Managed files live outside HACS in `/config/irrigation_garden/`. Do not edit the release files or pointer: edited managed files block further staging. Keep custom adapters in separate packages. An interrupted update leaves a complete old pointer; both the current and previous pointer hashes are recorded so a retry can complete an interrupted replacement without accepting arbitrary edits.
+Managed files live outside Marketplace in `/config/irrigation_garden/`. Do not edit the release files or pointer: edited managed files block further staging. Keep custom adapters in separate packages. An interrupted update leaves a complete old pointer; both the current and previous pointer hashes are recorded so a retry can complete an interrupted replacement without accepting arbitrary edits.
 
-For rollback, with watering stopped, point the packages entry directly at a retained `irrigation_garden/releases/<id>/package.yaml`, validate and restart. Restore the full HA backup if settings recovery is needed. Removing the integration/HACS download alone leaves YAML watering active. To uninstall watering, stop cycles/close valves, remove its package include, validate and restart, then remove the assistant/files. Preserve unrelated weather packages.
+For rollback, with watering stopped, point the packages entry directly at a retained `irrigation_garden/releases/<id>/package.yaml`, validate and restart. Restore the full HA backup if settings recovery is needed. Removing the integration/Marketplace download alone leaves YAML watering active. To uninstall watering, stop cycles/close valves, remove its package include, validate and restart, then remove the assistant/files. Preserve unrelated weather packages.
 
 ### Validation scope
 
-Tests use HA 2026.10.2's real YAML loader, native `check_config` and config/options flow manager. They cover original-source equality, migration state preservation, explicit acknowledgment, active-watering refusal, resource collection loading, language updates, edited-file protection, invalid ZIPs, path/symlink boundaries and interrupted commits. Frontend servers and real devices are not started in flow tests. No claim of a completed HACS download or physical migration on a user's HA instance follows from these local tests.
+Tests cover HA 2026.10.2 and 2026.11.3 using the real YAML loader, native `check_config` and config/options flow manager. They cover original-source equality, migration state preservation, explicit acknowledgment, active-watering refusal, resource collection loading, language updates, edited-file protection, invalid ZIPs, path/symlink boundaries and interrupted commits. Frontend servers and real devices are not started in flow tests. No claim of a completed Marketplace download or physical migration on a user's HA instance follows from these local tests.

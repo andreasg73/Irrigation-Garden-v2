@@ -1,20 +1,22 @@
 # Irrigation Garden v2
 
-Modernization of the **original [Kloggy / HA-Irrigation-Version2](https://github.com/kloggy/HA-Irrigation-Version2)** for Home Assistant **2026.10.2**. This is a continuation of the original YAML package and Lovelace dashboard, with their entity IDs and control model preserved.
+Modernization of the **original [Kloggy / HA-Irrigation-Version2](https://github.com/kloggy/HA-Irrigation-Version2)** validated on Home Assistant **2026.10.2 and 2026.11.3**. This is a continuation of the original YAML package and Lovelace dashboard, with their entity IDs and control model preserved.
 
 [Polska instrukcja](README_PL.md) · [Installation](docs/INSTALLATION.md) · [INI translations](docs/TRANSLATIONS.md) · [Changes](CHANGELOG.md) · [Validation](docs/TESTING.md)
 
-**Development version.** Back up an existing installation and validate it on virtual valves before migrating physical outputs. Version 2026.10.2 is the verified HA baseline; this is not a claim of compatibility with every future release or every hardware configuration.
+**Development version.** Back up an existing installation and validate it on virtual valves before migrating physical outputs. Version 2026.10.2 remains the original baseline; isolated backend checks also passed on 2026.11.3 (see [validation scope](docs/TESTING.md)); this is not a claim of compatibility with every future release or every hardware configuration.
 
 Search HA entities by name/ID when assigning valves and sensors, and switch the original panel between light/dark appearance with its header button. [Entity selection and appearance](docs/ENTITY_PICKER_AND_APPEARANCE.md).
 
 [Weather sources and sensor setup](Weather%20Sensors.md#english) · [Optional historical SmartWeather example](SmartWeather%20reference.md)
 
-## Installation through HACS
+## Installation through Marketplace
 
-The first numbered release is **[`0.3.0b1` (beta)](https://github.com/andreasg73/Irrigation-Garden-v2/releases/tag/0.3.0b1)**, including weather-source diagnostics. Refresh the repository in HACS, enable beta releases if needed and select `0.3.0b1`. The release tag pins tested code; selecting the default branch **`main`** instead downloads the current development commit.
+For HA 2026.11 and later, use Marketplace. On the 2026.10.2 baseline, the corresponding community installer is named HACS. Technical filenames such as `hacs.json` and `docs/HACS_INSTALLATION.md` retain their names.
 
-Use this repository as a HACS custom **Integration** repository. The installer delivers the same original engine and EN/PL panel; activation requires one explicit YAML include. Follow the [HACS installation and migration guide](docs/HACS_INSTALLATION.md), including the existing-installation steps. It is not listed in HACS’s default catalog.
+The first numbered release is **[`0.3.0b1` (beta)](https://github.com/andreasg73/Irrigation-Garden-v2/releases/tag/0.3.0b1)**, including weather-source diagnostics. Refresh the repository in Marketplace, enable beta releases if needed and select `0.3.0b1`. The release tag pins tested code; selecting the default branch **`main`** instead downloads the current development commit.
+
+Use this repository as a Marketplace custom **Integration** repository. The installer delivers the same original engine and EN/PL panel; activation requires one explicit YAML include. Follow the [Marketplace installation and migration guide](docs/HACS_INSTALLATION.md), including the existing-installation steps. It is not listed in Marketplace’s default catalog.
 
 ## Features
 

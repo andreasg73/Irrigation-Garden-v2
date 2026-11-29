@@ -1,6 +1,6 @@
 # Installation — Home Assistant 2026.10.2 baseline
 
-This guide covers manual installation of the original YAML packages and compiled Lovelace UI. For the HACS installation assistant, use the [HACS installation and migration guide](HACS_INSTALLATION.md). Both routes install the same engine; choose one package include route.
+This guide covers manual installation of the original YAML packages and compiled Lovelace UI. For the Marketplace installation assistant, use the [Marketplace installation and migration guide](HACS_INSTALLATION.md). Both routes install the same engine; choose one package include route.
 
 ## Before installing
 
@@ -10,7 +10,7 @@ The full registry includes all 27 engine files and both Logging files. It also i
 
 ## 1. Install frontend dependencies
 
-Install and register these custom cards, normally through HACS:
+Install and register these custom cards, normally through Marketplace:
 
 | Dependency | Tested version |
 | --- | --- |

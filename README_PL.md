@@ -1,6 +1,6 @@
 # Irrigation Garden v2
 
-Modernizacja **oryginalnego [Kloggy / HA-Irrigation-Version2](https://github.com/kloggy/HA-Irrigation-Version2)** sprawdzona na **Home Assistant 2026.10.2**. Zachowano oryginalne pakiety YAML, panel Lovelace, identyfikatory encji i sposób konfigurowania podlewania. Nie jest to nowa integracja zastępująca projekt Kloggy.
+Modernizacja **oryginalnego [Kloggy / HA-Irrigation-Version2](https://github.com/kloggy/HA-Irrigation-Version2)** sprawdzona na **Home Assistant 2026.10.2 i 2026.11.3**. Zachowano oryginalne pakiety YAML, panel Lovelace, identyfikatory encji i sposób konfigurowania podlewania. Nie jest to nowa integracja zastępująca projekt Kloggy.
 
 Nazwa projektu na GitHubie: **Irrigation Garden v2**. Po instalacji panel nazywa się **Irrigation Garden** po angielsku albo **Podlewanie Ogrodu** po polsku — bez dopisku v2.
 
@@ -8,11 +8,13 @@ Przypisywanie zaworów i czujników obsługuje wyszukiwanie encji HA po nazwie/I
 
 [Źródła pogody i konfiguracja czujników](Weather%20Sensors.md#polski) · [Opcjonalny historyczny przykład SmartWeather](SmartWeather%20reference.md)
 
-## Instalacja przez HACS
+## Instalacja przez Marketplace
 
-Pierwsze numerowane wydanie to **[`0.3.0b1` (beta)](https://github.com/andreasg73/Irrigation-Garden-v2/releases/tag/0.3.0b1)** z diagnostyką źródeł pogody. Odśwież repozytorium w HACS, w razie potrzeby włącz pokazywanie wersji beta i wybierz `0.3.0b1`. Tag wydania wskazuje konkretny przetestowany kod; wybranie gałęzi domyślnej **`main`** nadal oznacza pobranie bieżącego commitu rozwojowego.
+W HA 2026.11 i nowszym używaj Marketplace. W bazowej wersji 2026.10.2 odpowiedni instalator społecznościowy nazywa się HACS. Nazwy techniczne, np. `hacs.json` i `docs/HACS_INSTALLATION.md`, pozostają bez zmian.
 
-Repozytorium można dodać w HACS jako **niestandardową integrację**. Instalator dostarcza ten sam silnik i panel EN/PL; aktywacja wymaga jednego wpisu YAML. [Instrukcja HACS i migracji istniejącej instalacji](docs/HACS_INSTALLATION.md#polski). Projekt nie jest w domyślnym katalogu HACS.
+Pierwsze numerowane wydanie to **[`0.3.0b1` (beta)](https://github.com/andreasg73/Irrigation-Garden-v2/releases/tag/0.3.0b1)** z diagnostyką źródeł pogody. Odśwież repozytorium w Marketplace, w razie potrzeby włącz pokazywanie wersji beta i wybierz `0.3.0b1`. Tag wydania wskazuje konkretny przetestowany kod; wybranie gałęzi domyślnej **`main`** nadal oznacza pobranie bieżącego commitu rozwojowego.
+
+Repozytorium można dodać w Marketplace jako **niestandardową integrację**. Instalator dostarcza ten sam silnik i panel EN/PL; aktywacja wymaga jednego wpisu YAML. [Instrukcja Marketplace i migracji istniejącej instalacji](docs/HACS_INSTALLATION.md#polski). Projekt nie jest w domyślnym katalogu Marketplace.
 
 ## Co zawiera ta wersja
 
@@ -26,7 +28,7 @@ Repozytorium można dodać w HACS jako **niestandardową integrację**. Instalat
 - Wymienne słowniki INI EN/PL po 325 wiadomości, gotowe panele oraz narzędzia i testy.
 - Własne, konfigurowalne adaptery powiadomień i logowania oraz lokalny pośrednik opisu pogody, zastępujące odwołania do prywatnych encji autora. [Co dodano i jak to skonfigurować](docs/OPTIONAL_FEATURES.md#polski).
 
-Jest to **wersja rozwojowa**. Zgodność sprawdzono z HA 2026.10.2; nie deklarujemy sprawdzenia każdej przyszłej wersji ani niezawodności każdego sterownika fizycznego. Przed migracją wykonaj kopię i sprawdź działanie na wirtualnych zaworach. Wymagania i pełna instalacja: [docs/INSTALLATION.md](docs/INSTALLATION.md).
+Jest to **wersja rozwojowa**. Pierwotna baza to HA 2026.10.2; na 2026.11.3 przeszły również izolowane testy backendu ([zakres walidacji](docs/TESTING.md)); nie deklarujemy sprawdzenia każdej przyszłej wersji ani niezawodności każdego sterownika fizycznego. Przed migracją wykonaj kopię i sprawdź działanie na wirtualnych zaworach. Wymagania i pełna instalacja: [docs/INSTALLATION.md](docs/INSTALLATION.md).
 
 ## Instalacja ręczna — szybka orientacja
 
