@@ -2,6 +2,12 @@
 
 ## Unreleased — 0.4.0b1
 
+- Use Marketplace in current installation guides; retain HACS filenames and explain the HA 2026.10.2 naming fallback.
+
+- Add native CI coverage for Home Assistant 2026.10.2 and 2026.11.3, including the virtual-valve runtime suite.
+- Document the 2026.11.3 backend compatibility checks and their limits.
+- Record the actual Home Assistant version in runtime and output-mode race reports.
+
 - Record watering decisions at the original engine branches: rain admission, waits, zone skips, captured base/selected times, enabled weather factors, bounds, testing/simulation and output faults/stops.
 - Add a restored 64-entry journal and read-only EN/PL dashboard card. History uses captured values; ambiguous runtime/input mismatches are explicit. Existing valve actions, waits and safety guards are preserved.
 - Add independent math/control-preservation contracts, journal DOM tests and native isolated HA coverage, including output-mode race regressions.
