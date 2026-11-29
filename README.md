@@ -4,7 +4,7 @@ Modernization of the **original [Kloggy / HA-Irrigation-Version2](https://github
 
 [Polska instrukcja](README_PL.md) · [Installation](docs/INSTALLATION.md) · [INI translations](docs/TRANSLATIONS.md) · [Changes](CHANGELOG.md) · [Validation](docs/TESTING.md)
 
-**Development version.** Back up an existing installation and validate it on virtual valves before migrating physical outputs. Version 2026.10.2 remains the original baseline; isolated backend checks also passed on 2026.11.3 (see [validation scope](docs/TESTING.md)); this is not a claim of compatibility with every future release or every hardware configuration.
+**Numbered release 0.4.0.** Back up an existing installation and validate it on virtual valves before migrating physical outputs. Version 2026.10.2 remains the original baseline; isolated backend checks also passed on 2026.11.3 (see [validation scope](docs/TESTING.md)); this is not a claim of compatibility with every future release or every hardware configuration.
 
 Search HA entities by name/ID when assigning valves and sensors, and switch the original panel between light/dark appearance with its header button. [Entity selection and appearance](docs/ENTITY_PICKER_AND_APPEARANCE.md).
 
@@ -14,7 +14,7 @@ Search HA entities by name/ID when assigning valves and sensors, and switch the 
 
 For HA 2026.11 and later, use Marketplace. On the 2026.10.2 baseline, the corresponding community installer is named HACS. Technical filenames such as `hacs.json` and `docs/HACS_INSTALLATION.md` retain their names.
 
-The first numbered release is **[`0.3.0b1` (beta)](https://github.com/andreasg73/Irrigation-Garden-v2/releases/tag/0.3.0b1)**, including weather-source diagnostics. Refresh the repository in Marketplace, enable beta releases if needed and select `0.3.0b1`. The release tag pins tested code; selecting the default branch **`main`** instead downloads the current development commit.
+Version **[`0.4.0`](https://github.com/andreasg73/Irrigation-Garden-v2/releases/tag/0.4.0)** includes the watering decision journal and mobile controls that keep power and STOP visible. Refresh repository data in Marketplace and choose **0.4.0**, rather than `main`, to follow numbered releases. Selecting `main` tracks development commits and can display a short commit hash. Patch releases use 0.4.1, 0.4.2, etc.; new functionality increments the minor version, for example 0.5.0. See [release procedure](docs/RELEASING.md).
 
 Use this repository as a Marketplace custom **Integration** repository. The installer delivers the same original engine and EN/PL panel; activation requires one explicit YAML include. Follow the [Marketplace installation and migration guide](docs/HACS_INSTALLATION.md), including the existing-installation steps. It is not listed in Marketplace’s default catalog.
 
