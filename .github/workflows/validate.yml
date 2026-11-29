@@ -19,6 +19,7 @@ jobs:
       - run: python tools/build_i18n_release.py --language en --output dist/en
       - run: python tools/build_i18n_release.py --language pl --output dist/pl
       - run: python tools/test_localization.py
+      - run: python tools/test_mobile_controls.py
       - run: python tools/test_decision_contracts.py
       - run: node tools/test_localization_js.cjs
       - run: python tools/check_publication.py
