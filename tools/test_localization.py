@@ -19,7 +19,12 @@ class Contracts(unittest.TestCase):
    if isinstance(x,dict):return {k:without_style(v) for k,v in x.items() if k not in {'styles','style','card_mod'} | DISPLAY}
    if isinstance(x,list):return [without_style(v) for v in x]
    return x
-  self.assertEqual(without_style(original),without_style(original_structure(BASE)))
+  current=original_structure(BASE)
+  # Header controls and conditional activity rows intentionally changed for mobile.
+  # Their actions and visibility are covered by test_mobile_controls.py.
+  for dashboard in (original,current):
+   dashboard['views'][0]['sections'][0]['cards'][0]['cards'][:4]=['<mobile status>']
+  self.assertEqual(without_style(original),without_style(current))
  def test_rain_schedule_label_both_states_and_action(self):
   translated,_=localize(BASE,'pl',ROOT/'i18n');found=[]
   def walk(x):
