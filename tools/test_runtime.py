@@ -1,5 +1,6 @@
 """Actual original HA scripts/automations; virtual outputs only; no real HA access."""
 import asyncio,json,logging,hashlib,tempfile,time
+from homeassistant.const import __version__ as HA_VERSION
 from pathlib import Path
 from datetime import datetime,timezone
 from runtime_fixture import create_hass,ROOT
@@ -103,7 +104,7 @@ async def main():
     finally:
         await cancel()
         manifest={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in (ROOT).rglob('*.yaml')}
-        report={'ha_version':'2026.10.2','layer':'actual local HA integrations and original YAML scripts; virtual switch services; zero hardware/production access','fixture_pause_override_seconds':0,'results':results,'switch_calls':calls,'cleanup_transitions':cleanup_transitions,'source_sha256':manifest}
+        report={'ha_version':HA_VERSION,'layer':'actual local HA integrations and original YAML scripts; virtual switch services; zero hardware/production access','fixture_pause_override_seconds':0,'results':results,'switch_calls':calls,'cleanup_transitions':cleanup_transitions,'source_sha256':manifest}
         (ROOT/'tests/runtime_results.json').write_text(json.dumps(report,indent=2))
         await hass.async_stop()
     if any(not r['passed'] for r in results):raise SystemExit(1)
