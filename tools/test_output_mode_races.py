@@ -1,4 +1,5 @@
 """Native HA mode changes at service boundaries. All outputs are virtual."""
+from homeassistant.const import __version__ as HA_VERSION
 import asyncio,hashlib,json,logging,tempfile,time
 from pathlib import Path
 from runtime_fixture import ROOT,create_hass
@@ -72,7 +73,7 @@ async def case(name):
  return {'case':name,'results':rows,'switch_calls':calls,'observations':seen}
 
 async def main():
- report={'layer':'HA2026.10.2; virtual outputs; explicit helper/service-boundary injections','source_sha256':{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for folder in ['Garden Irrigation','Logging'] for p in (ROOT/folder).glob('*.yaml')},'cases':[]}
+ report={'layer':f'HA {HA_VERSION}; virtual outputs; explicit helper/service-boundary injections','source_sha256':{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for folder in ['Garden Irrigation','Logging'] for p in (ROOT/folder).glob('*.yaml')},'cases':[]}
  for name in CASES:
   report['cases'].append(await case(name));report['results']=[r for c in report['cases'] for r in c['results']]
   (ROOT/'tests/output_mode_races_results.json').write_text(json.dumps(report,indent=2)+'\n')
