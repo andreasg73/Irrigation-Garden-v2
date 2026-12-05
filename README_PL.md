@@ -1,8 +1,8 @@
 # Irrigation Garden v2
 
-**Wydanie 0.4.1** optymalizuje nadzór watchdoga w spoczynku, zachowując pierwotny warunek failsafe. Natywne CI obejmuje HA 2026.10.2, 2026.11.3 i 2026.12.0. Zobacz [testy i warunki wdrożenia](docs/WATCHDOG.md).
+**Wydanie 0.4.1** optymalizuje nadzór watchdoga w spoczynku, zachowując pierwotny warunek failsafe. Natywne CI gałęzi rozwojowej działa wyłącznie na Home Assistant **2026.12.0**. Zobacz [testy i warunki wdrożenia](docs/WATCHDOG.md).
 
-Modernizacja **oryginalnego [Kloggy / HA-Irrigation-Version2](https://github.com/kloggy/HA-Irrigation-Version2)** sprawdzona na **Home Assistant 2026.10.2 i 2026.11.3**. Zachowano oryginalne pakiety YAML, panel Lovelace, identyfikatory encji i sposób konfigurowania podlewania. Nie jest to nowa integracja zastępująca projekt Kloggy.
+Modernizacja **oryginalnego [Kloggy / HA-Irrigation-Version2](https://github.com/kloggy/HA-Irrigation-Version2)**. Zachowano oryginalne pakiety YAML, panel Lovelace, identyfikatory encji i sposób konfigurowania podlewania. Nie jest to nowa integracja zastępująca projekt Kloggy.
 
 Nazwa projektu na GitHubie: **Irrigation Garden v2**. Po instalacji panel nazywa się **Irrigation Garden** po angielsku albo **Podlewanie Ogrodu** po polsku — bez dopisku v2.
 
@@ -12,7 +12,7 @@ Przypisywanie zaworów i czujników obsługuje wyszukiwanie encji HA po nazwie/I
 
 ## Instalacja przez Marketplace
 
-W HA 2026.11 i nowszym używaj Marketplace. W bazowej wersji 2026.10.2 odpowiedni instalator społecznościowy nazywa się HACS. Nazwy techniczne, np. `hacs.json` i `docs/HACS_INSTALLATION.md`, pozostają bez zmian.
+Na aktualnie testowanej wersji HA używaj Marketplace. Nazwy techniczne, np. `hacs.json` i `docs/HACS_INSTALLATION.md`, pozostają bez zmian.
 
 Wersja **[`0.4.1`](https://github.com/andreasg73/Irrigation-Garden-v2/releases/tag/0.4.1)** zawiera dziennik decyzji podlewania i poprawiony panel mobilny ze stale widocznymi przyciskami zasilania i STOP. Odśwież dane repozytorium w Marketplace i wybierz **0.4.1**, zamiast `main`, aby korzystać z numerowanych wydań. Wybór `main` śledzi kod rozwojowy i może wyświetlać skrót commita. Kolejne poprawki otrzymują numery 0.4.1, 0.4.2 itd., a nowe funkcje — np. 0.5.0. [Zasady publikacji](docs/RELEASING.md).
 
@@ -30,7 +30,7 @@ Repozytorium można dodać w Marketplace jako **niestandardową integrację**. I
 - Wymienne słowniki INI EN/PL po 325 wiadomości, gotowe panele oraz narzędzia i testy.
 - Własne, konfigurowalne adaptery powiadomień i logowania oraz lokalny pośrednik opisu pogody, zastępujące odwołania do prywatnych encji autora. [Co dodano i jak to skonfigurować](docs/OPTIONAL_FEATURES.md#polski).
 
-Jest to **wersja rozwojowa**. Pierwotna baza to HA 2026.10.2; na 2026.11.3 przeszły również izolowane testy backendu ([zakres walidacji](docs/TESTING.md)); nie deklarujemy sprawdzenia każdej przyszłej wersji ani niezawodności każdego sterownika fizycznego. Przed migracją wykonaj kopię i sprawdź działanie na wirtualnych zaworach. Wymagania i pełna instalacja: [docs/INSTALLATION.md](docs/INSTALLATION.md).
+Do nowych wdrożeń wybierz aktualnie testowaną wersję HA 2026.12.0. Wyniki na starszych wersjach mają charakter historyczny i nie potwierdzają zgodności nowych zmian. CI nie sprawdza fizycznych instalacji ani automatycznie nowszych wersji HA. Zobacz [zakres walidacji](docs/TESTING.md). Przed migracją wykonaj kopię i sprawdź działanie na wirtualnych zaworach. Wymagania i pełna instalacja: [docs/INSTALLATION.md](docs/INSTALLATION.md).
 
 ## Instalacja ręczna — szybka orientacja
 
