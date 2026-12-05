@@ -58,17 +58,22 @@ async def case(name):
   else:
    old=h.states.get('input_boolean.irrigation_disable_switches');h.states.async_set(old.entity_id,mode,dict(old.attributes))
   release.set();boundary='cleanup'
-  await wait(lambda:state('script.irrigation_run_a_cycle')=='off' and state('script.irrigation_cancel_irrigation')=='off' and state('input_boolean.irrigation_stop_in_progress')=='off')
+  # Before ON a physical intent already exists; cancellation cannot assume the command was unsent.
+  physical_pending = phase in ('cancel','before_on','before_off')
+  expected_latch = 'on' if physical_pending else 'off'
+  await wait(lambda:state('script.irrigation_run_a_cycle')=='off' and state('script.irrigation_cancel_irrigation')=='off' and state('input_boolean.irrigation_stop_in_progress')==expected_latch)
   # Master OFF first stops the worker, then enters CANCEL asynchronously.
   # Worker OFF + CANCEL OFF can therefore be an intermediate state.
   intermediate={e:state(e) for e in ['script.irrigation_run_a_cycle','script.irrigation_cancel_irrigation','input_boolean.irrigation_stop_in_progress','timer.irrigation_zone1_timer']}
-  await wait(lambda:all(state(f'timer.irrigation_zone{z}_timer')=='idle' for z in range(1,17)) and all(state(f'input_boolean.irrigation_cycle{c}_running')=='off' for c in [1,2,3]) and state('script.irrigation_cancel_irrigation')=='off' and state('input_boolean.irrigation_stop_in_progress')=='off')
+  await wait(lambda:all(state(f'timer.irrigation_zone{z}_timer')=='idle' for z in range(1,17)) and all(state(f'input_boolean.irrigation_cycle{c}_running')=='off' for c in [1,2,3]) and state('script.irrigation_cancel_irrigation')=='off' and state('input_boolean.irrigation_stop_in_progress')==expected_latch)
   check('no_new_output_after_change',calls[first:]==[],{'later':calls[first:],'inflight_before_change':calls[:first]})
   check('service_guards',all(r['disabled']=='off' and r['initialized']=='on' for r in seen),seen)
   check('cleanup_completes',all(state(f'timer.irrigation_zone{z}_timer')=='idle' for z in range(1,17)),{'intermediate':intermediate})
-  if phase in ['cancel','before_off']:
-   eid='switch.kloggy_fixture_zone'+('16' if phase=='cancel' else '1');check('unclosed_output_retained',state(eid)=='on' and state('input_text.irrigation_active_switch')==eid)
-  else:check('never_opened',not any(s=='turn_on' for s,e in calls) and state('switch.kloggy_fixture_zone1')=='off')
+  eid='switch.kloggy_fixture_zone'+('16' if phase=='cancel' else '1')
+  check('stop_ledger_retained',eid in h.states.get('sensor.irrigation_stop_ledger').attributes.get('outputs',[]))
+  if phase in ('cancel','before_off'):
+   check('unclosed_output_retained',state(eid)=='on' and state('input_text.irrigation_active_switch')==eid)
+  else:check('never_opened',not any(s=='turn_on' for s,e in calls) and state(eid)=='off')
  except Exception as e:check('unhandled',False,{'error':repr(e),'boundary':boundary,'entered':entered.is_set()})
  finally:
   release.set()

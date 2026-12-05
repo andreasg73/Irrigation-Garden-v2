@@ -6,12 +6,46 @@ script:
     sequence:
       - variables:
           resuming_stop: "{{ is_state('input_boolean.irrigation_stop_in_progress','on') }}"
+      # Capture the original physical mapping before the first service can
+      # yield and allow a remap to hide an already-owned output.
+      - &collect_stop_outputs
+        variables:
+          mapped_zone_switches: >-
+            {% set ns = namespace(ids=mapped_zone_switches | default([])) %}
+            {% set pending = state_attr('sensor.irrigation_stop_ledger','outputs') %}
+            {% if pending is sequence and pending is not string and pending is not mapping %}
+              {% for relay in pending %}
+                {% if relay is string and relay is match('^switch[.][a-z0-9_]+$') %}
+                  {% set ns.ids = ns.ids + [relay] %}
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+            {% set active = states('input_text.irrigation_active_switch') %}
+            {% if active is match('^switch[.][a-z0-9_]+$') %}
+              {% set ns.ids = ns.ids + [active] %}
+            {% endif %}
+            {% if is_state('input_boolean.irrigation_disable_switches','off')
+                  and is_state('input_boolean.irrigation_output_mode_initialized','on') %}
+              {% for n in range(1,17) %}
+                {% set relay = states('input_text.irrigation_zone' ~ n ~ '_switch_entity_id') | trim %}
+                {% if relay is match('^switch[.][a-z0-9_]+$') %}
+                  {% set ns.ids = ns.ids + [relay] %}
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+            {{ ns.ids | unique | sort | list }}
       - action: input_boolean.turn_on
         target:
           entity_id: input_boolean.irrigation_stop_in_progress
       - condition: state
         entity_id: input_boolean.irrigation_stop_in_progress
         state: 'on'
+      # Publish the pre-service snapshot early: if stopping a starter or
+      # worker itself fails, the next run still knows the old mappings.
+      - &publish_stop_ledger
+        event: irrigation_stop_ledger_update
+        event_data:
+          outputs: "{{ mapped_zone_switches }}"
       - variables:
           allowed_entrypoints:
             - automation.irrigation_triggered
@@ -60,16 +94,16 @@ script:
           zone: >
             {{ zone_snapshot if zone_snapshot is match('^zone([1-9]|1[0-6])$')
                else zone | default('') | string }}
-          mapped_zone_switches: >
-            {% set ns = namespace(ids=[]) %}
-            {% set existing = states.switch | map(attribute='entity_id') | list %}
-            {% for n in range(1,17) %}
-              {% set entity = states('input_text.irrigation_zone' ~ n ~ '_switch_entity_id') | trim %}
-              {% if entity in existing %}{% set ns.ids = ns.ids + [entity] %}{% endif %}
-            {% endfor %}
-            {% set active = states('input_text.irrigation_active_switch') %}
-            {% if active is match('^switch[.][a-z0-9_]+$') %}{% set ns.ids = ns.ids + [active] %}{% endif %}
-            {{ ns.ids | unique | list }}
+      - *collect_stop_outputs
+      # Record the full stop obligation before commanding a physical output.
+      # Missing relay entities are still obligations, not implicit OFF.
+      - *publish_stop_ledger
+      - &await_stop_ledger
+        wait_template: >-
+          {{ state_attr('sensor.irrigation_stop_ledger','outputs') == mapped_zone_switches
+             and states('sensor.irrigation_stop_ledger') | int(-1) == mapped_zone_switches | length }}
+        timeout: "00:00:02"
+        continue_on_timeout: false
       # Disabled switches is a complete no-output mode, including OFF.
       - if:
           - condition: state
@@ -179,9 +213,10 @@ script:
           value: >
             {{ 'STOP: output not confirmed OFF'
                if states('input_text.irrigation_active_switch').startswith('switch.')
-                  or (is_state('input_boolean.irrigation_disable_switches','off')
-                      and is_state('input_boolean.irrigation_output_mode_initialized','on')
-                      and mapped_zone_switches | reject('is_state','off') | list | length > 0)
+                  or (mapped_zone_switches | length > 0
+                      and (not is_state('input_boolean.irrigation_disable_switches','off')
+                           or not is_state('input_boolean.irrigation_output_mode_initialized','on')
+                           or mapped_zone_switches | reject('is_state','off') | list | length > 0))
                else 'SYSTEM IDLE' }}
       - action: input_text.set_value
         continue_on_error: true
@@ -192,9 +227,10 @@ script:
       - if:
           - condition: template
             value_template: >-
-              {{ is_state('input_boolean.irrigation_disable_switches','off')
-                 and is_state('input_boolean.irrigation_output_mode_initialized','on')
-                 and mapped_zone_switches | reject('is_state','off') | list | length > 0 }}
+              {{ mapped_zone_switches | length > 0
+                 and (not is_state('input_boolean.irrigation_disable_switches','off')
+                      or not is_state('input_boolean.irrigation_output_mode_initialized','on')
+                      or mapped_zone_switches | reject('is_state','off') | list | length > 0) }}
         then:
           - stop: "STOP pending: output OFF has not been confirmed"
       - if:
@@ -210,15 +246,45 @@ script:
       - action: script.irrigation_restore_single_zone_settings
         continue_on_error: true
 
-      # Recheck live outputs after the asynchronous bookkeeping above.
+      # Merge any changed mapping after the awaited actions. Old IDs stay
+      # in the current run's union even if a zone was removed or repointed.
+      - *collect_stop_outputs
+      - *publish_stop_ledger
+      - *await_stop_ledger
       - if:
           - condition: template
             value_template: >-
-              {{ is_state('input_boolean.irrigation_disable_switches','off')
-                 and is_state('input_boolean.irrigation_output_mode_initialized','on')
-                 and mapped_zone_switches | reject('is_state','off') | list | length > 0 }}
+              {{ mapped_zone_switches | length > 0
+                 and (not is_state('input_boolean.irrigation_disable_switches','off')
+                      or not is_state('input_boolean.irrigation_output_mode_initialized','on')
+                      or mapped_zone_switches | reject('is_state','off') | list | length > 0) }}
         then:
           - stop: "STOP pending: output OFF has not been confirmed"
+      - event: irrigation_stop_ledger_update
+        event_data:
+          outputs: []
+      - wait_template: >-
+          {{ state_attr('sensor.irrigation_stop_ledger','outputs') == []
+             and is_state('sensor.irrigation_stop_ledger','0') }}
+        timeout: "00:00:02"
+        continue_on_timeout: false
+      # State and mappings can change while the sensor acknowledges the empty
+      # list. Restore the complete union before leaving STOP latched if needed.
+      - variables:
+          confirmed_stop_outputs: "{{ mapped_zone_switches }}"
+      - *collect_stop_outputs
+      - if:
+          - condition: template
+            value_template: >-
+              {{ mapped_zone_switches != confirmed_stop_outputs
+                 or (mapped_zone_switches | length > 0
+                     and (not is_state('input_boolean.irrigation_disable_switches','off')
+                          or not is_state('input_boolean.irrigation_output_mode_initialized','on')
+                          or mapped_zone_switches | reject('is_state','off') | list | length > 0)) }}
+        then:
+          - *publish_stop_ledger
+          - *await_stop_ledger
+          - stop: "STOP pending: mapping, output or mode changed while confirming OFF"
       - action: input_boolean.turn_off
         target:
           entity_id: input_boolean.irrigation_stop_in_progress
@@ -241,3 +307,24 @@ script:
               output_closed: >-
                 {{ not states('input_text.irrigation_active_switch').startswith('switch.')
                    and mapped_zone_switches | reject('is_state','off') | list | length == 0 }}
+
+
+# A trigger-based sensor restores state and attributes after a normal HA
+# restart. This is HA-managed recovery state, not crash-proof storage.
+template:
+  - triggers:
+      - trigger: event
+        event_type: irrigation_stop_ledger_update
+    conditions:
+      - condition: template
+        value_template: >-
+          {% set outputs = trigger.event.data.get('outputs') %}
+          {{ outputs is sequence and outputs is not string and outputs is not mapping
+             and outputs | select('string') | select('match','^switch[.][a-z0-9_]+$') | unique | list | length == outputs | length }}
+    sensor:
+      - name: Irrigation Stop Ledger
+        unique_id: irrigation_stop_ledger
+        default_entity_id: sensor.irrigation_stop_ledger
+        state: "{{ trigger.event.data.outputs | length }}"
+        attributes:
+          outputs: "{{ trigger.event.data.outputs }}"

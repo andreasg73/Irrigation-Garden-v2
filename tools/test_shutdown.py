@@ -121,7 +121,10 @@ async def run_case(name):
         check('no_late_start',not any(action=='turn_on' for action,entity in calls[first:]))
         check('master_schedules_off', all(state('input_boolean.irrigation_'+suffix)=='off' for suffix in ['master_control_switch','cycle1_schedule_enabled','cycle2_schedule_enabled']))
         check('worker_timers_flags_cleared',state('script.irrigation_run_a_cycle')=='off' and state('script.irrigation_run_a_single_zone_on_demand')=='off' and all(state(f'timer.irrigation_zone{n}_timer')=='idle' for n in range(1,17)) and all(state(f'input_boolean.irrigation_cycle{c}_running')=='off' for c in [1,2,3]))
-        check('stop_latch_matches_acknowledgement', state('input_boolean.irrigation_stop_in_progress')==('on' if name=='off_unacknowledged' else 'off'))
+        check('stop_latch_matches_acknowledgement',
+              state('input_boolean.irrigation_stop_in_progress')==('on' if should_remain_on else 'off'))
+        ledger=hass.states.get('sensor.irrigation_stop_ledger').attributes.get('outputs',[])
+        check('stop_ledger_matches_acknowledgement', (output in ledger) if should_remain_on else ledger == [], ledger)
         check('captured_output',state('input_text.irrigation_active_switch')==(output if should_remain_on else ''),state('input_text.irrigation_active_switch'))
         if name.startswith('dryrun'):
             check('zero_switch_calls_during_stop',calls[first:]==[],calls[first:])

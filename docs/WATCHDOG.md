@@ -4,11 +4,11 @@ The watchdog stays enabled when Master Control is OFF. It listens for startup, a
 
 The original cancellation predicate and `stop_in_progress == off` guard are retained. The change concerns when they are evaluated. A serialized runner checks live state and waits for a relevant event or five seconds only while work or residual state remains. Once idle, the runner exits and no periodic trigger remains. A stale deadline alone does not keep idle supervision running: the existing deadline check applies to a captured output. One additional queued run closes the final-check/exit race without interrupting an in-flight cancellation. Each evaluation yields via a one-millisecond delay so already-scheduled sibling listeners can publish start/stop ownership; HA optimizes a zero delay away. Event checks are immediate in the automation sense, not hard real-time guarantees.
 
-Master OFF, shutdown cleanup, output mode initialization, worker, manual restore and cancellation are not changed. The cancellation call retains supervision after recoverable service errors. Failed OFF acknowledgement retains the active output snapshot, so supervision retries. A stuck stop guard remains a pre-existing limitation: preserving it means the watchdog does not force overlapping CANCEL operations.
+Master OFF and shutdown still use the same serial CANCEL executor. An unresolved physical STOP retains the latch and an output ledger. The watchdog retries an abandoned STOP without dropping the latch or starting a competing CANCEL.
 
 ## Validation
 
-`python tools/test_watchdog.py` loads the real engine in a disposable native HA fixture with allowlisted virtual valve services. Run in an isolated environment with networking disabled. It covers idle OFF/ON, active polling, event and elapsed-time deadlines, worker/manual failure, backup and residual flags, stop release, unavailable output/retry, recoverable CANCEL failure, repeated start/stop and restored startup state. Existing runtime, shutdown and output-mode suites cover the interacting engine paths. CI includes the two previous supported versions and HA 2026.12.0.
+`python tools/test_watchdog.py` loads the real engine in a disposable native HA fixture with allowlisted virtual valve services. Run in an isolated environment with networking disabled. It covers idle OFF/ON, active polling, event and elapsed-time deadlines, worker/manual failure, backup and residual flags, stop release, unavailable output/retry, recoverable CANCEL failure, repeated start/stop and restored startup state. Existing runtime, shutdown and output-mode suites cover the interacting engine paths. Current CI and support target HA 2026.12.0; older results below are historical and do not impose a runtime version gate.
 
 Reports record the tested HA version and source hashes. A successful virtual OFF action validates HA control flow, not physical water flow. Seeded crash-restoration tests exercise HA helper restoration; they do not prove that every helper update was durably saved before sudden power loss.
 
@@ -35,18 +35,21 @@ The regression fixtures perform no physical valve operation. A release or deploy
   reload and reported changes, including recovery from `unavailable`. It records
   `orphan_output_detected` but never closes a relay or starts a cycle. It uses no idle
   periodic trigger. A valid live worker, the captured matching output, physical
-  output mode and permission to run distinguish an owned output. The watchdog still
-  enforces the deadline independently. Do not assign shared/non-valve switches.
+  output mode, permission to run and a valid future failsafe deadline distinguish
+  an owned output. Missing, invalid and expired deadlines never confer ownership.
+  The watchdog enforces the deadline independently. Do not assign shared switches.
 - CANCEL remains the only single-mode STOP cleanup. New starts stay inhibited
-  while STOP is latched. Known outputs are commanded OFF and each required output
-  must report OFF in physical mode; an unavailable output is not an acknowledgement.
-  A missing configured entity that never reported a state is not a required output
-  unless it is the captured active output. The watchdog retries an abandoned
-  STOP after a short cooldown when confirmation can progress, rather than clearing
-  the lock to retry. It never overlaps CANCEL with another call to itself.
-  A permanently offline device may require operator investigation; neither an HA
-  state nor command acceptance proves hydraulic closure, and physical commands
-  remain prohibited in no-output mode.
+  while STOP is latched. The HA-restored `sensor.irrigation_stop_ledger` retains
+  the full STOP obligation, including configured but missing switches, the captured
+  output, and already-tracked IDs even if their mappings change. Missing/unknown/
+  unavailable are never acknowledged as OFF and are not commanded blindly.
+  The retry waits for feedback when only disconnected outputs remain. A bad or
+  retired mapping can intentionally leave STOP pending; verify the physical output
+  independently and restore reliable state reporting rather than clearing the guard.
+- Switching to simulation dispatches no switch calls and does not erase the ledger
+  or release a pending physical STOP. Normal HA restart restores both ledger and
+  latch; HA restore-state is not crash-proof if power is lost before it flushes.
+  Reported OFF is not physical proof. Keep device-local safeguards independent.
 - Set `input_number.irrigation_max_effective_zone_minutes` to **34** for a controller
   with a locally enforced 35-minute limit. The setting is per installation, restored
   by HA, and **0 disables the optional cap** for existing users. The comparison uses
