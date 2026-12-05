@@ -73,12 +73,12 @@ async def run_case(name):
         await wait(lambda:state(f'timer.irrigation_zone{zone}_timer')=='active')
         check('active_before_stop', state('script.irrigation_run_a_cycle')=='on' and (name=='dryrun' or state(output)=='on'))
         if name=='cycle3':
-            # Fixture-only defect/control: close a virtual output while the
-            # worker still runs. The boundary oracle must detect that defect.
+            # Positive control of the same boundary oracle without injecting a
+            # real early-OFF event into this shutdown trial. The latter is now
+            # handled by the worker and tested separately in reconciliation.
             before=len(output_boundaries)
-            await service('switch','turn_off',entity_id=output)
+            observe_output(output)
             check('oracle_detects_live_worker', len(output_boundaries)>before and output_boundaries[-1]['worker_live'])
-            hass.states.async_set(output,'on')
         if name=='dryrun_midrun': await boolean('disable_switches',True)
         if name=='off_unacknowledged': faults[('turn_off',output)]='ignore'
         gate_task=None
@@ -120,7 +120,8 @@ async def run_case(name):
         check('output_state',state(output)==('on' if should_remain_on else 'off'), {'state':state(output),'calls':calls[first:]})
         check('no_late_start',not any(action=='turn_on' for action,entity in calls[first:]))
         check('master_schedules_off', all(state('input_boolean.irrigation_'+suffix)=='off' for suffix in ['master_control_switch','cycle1_schedule_enabled','cycle2_schedule_enabled']))
-        check('worker_timers_flags_cleared',state('script.irrigation_run_a_cycle')=='off' and state('script.irrigation_run_a_single_zone_on_demand')=='off' and all(state(f'timer.irrigation_zone{n}_timer')=='idle' for n in range(1,17)) and all(state(f'input_boolean.irrigation_cycle{c}_running')=='off' for c in [1,2,3]) and state('input_boolean.irrigation_stop_in_progress')=='off')
+        check('worker_timers_flags_cleared',state('script.irrigation_run_a_cycle')=='off' and state('script.irrigation_run_a_single_zone_on_demand')=='off' and all(state(f'timer.irrigation_zone{n}_timer')=='idle' for n in range(1,17)) and all(state(f'input_boolean.irrigation_cycle{c}_running')=='off' for c in [1,2,3]))
+        check('stop_latch_matches_acknowledgement', state('input_boolean.irrigation_stop_in_progress')==('on' if name=='off_unacknowledged' else 'off'))
         check('captured_output',state('input_text.irrigation_active_switch')==(output if should_remain_on else ''),state('input_text.irrigation_active_switch'))
         if name.startswith('dryrun'):
             check('zero_switch_calls_during_stop',calls[first:]==[],calls[first:])

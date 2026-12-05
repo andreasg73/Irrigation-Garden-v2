@@ -24,3 +24,54 @@ Release 0.4.1 contains this change. Updating an existing installation still requ
 6. After an approved deployment, read back the loaded watchdog, inspect its trace and verify idle behavior. Roll back by restoring only the saved file and performing the approved reload, not a full HA backup restore.
 
 The regression fixtures perform no physical valve operation. A release or deployment is not evidence of physical valve closure.
+
+## STOP reconciliation and optional controller limits
+
+- The watchdog still has one running check and one queued check (`queued`, `max: 2`,
+  `max_exceeded: silent`). Its last 30 trace attempts are retained for diagnosis.
+  A dropped wake or a trace is not a physical confirmation.
+- The diagnostic observer follows the actual `irrigation_zoneN_switch_entity_id`
+  assignments (up to 16, valid switch IDs only). It reevaluates at startup, automation
+  reload and reported changes, including recovery from `unavailable`. It records
+  `orphan_output_detected` but never closes a relay or starts a cycle. It uses no idle
+  periodic trigger. A valid live worker, the captured matching output, physical
+  output mode and permission to run distinguish an owned output. The watchdog still
+  enforces the deadline independently. Do not assign shared/non-valve switches.
+- CANCEL remains the only single-mode STOP cleanup. New starts stay inhibited
+  while STOP is latched. Known outputs are commanded OFF and each required output
+  must report OFF in physical mode; an unavailable output is not an acknowledgement.
+  A missing configured entity that never reported a state is not a required output
+  unless it is the captured active output. The watchdog retries an abandoned
+  STOP after a short cooldown when confirmation can progress, rather than clearing
+  the lock to retry. It never overlaps CANCEL with another call to itself.
+  A permanently offline device may require operator investigation; neither an HA
+  state nor command acceptance proves hydraulic closure, and physical commands
+  remain prohibited in no-output mode.
+- Set `input_number.irrigation_max_effective_zone_minutes` to **34** for a controller
+  with a locally enforced 35-minute limit. The setting is per installation, restored
+  by HA, and **0 disables the optional cap** for existing users. The comparison uses
+  the final duration after schedule/weather/testing adjustments. An oversized
+  duration aborts the cycle before its zone timer or ON command, is logged, and is
+  not silently shortened. A confirmed output that goes OFF or loses availability
+  while its timer is still active aborts the physical cycle via Master OFF, with no
+  automatic retry ON or advancement to the next zone.
+- `script.irrigation_begin_service_mode` opens a 40-minute diagnostic exception
+  only with Master OFF, STOP clear and no worker. The timer is not restored after
+  restart and cannot be renewed through this script while active. Cancel the timer
+  to end the exception early; at expiry an output still ON is reported. In the
+  service window the package will not start physical watering; explicit STOP still
+  works. Keep Master OFF during manual work. No ESPHome configuration or firmware is
+  included, and the window does not change any firmware limit. Treat the raw timer
+  service like other administrative controls; use the script, not direct timer edits.
+
+### Deployment and rollback
+
+Use the isolated virtual-valve suites first; do not use a production relay to
+verify error paths. Before a separately approved deployment, ensure all outputs
+are confirmed OFF and the controller is reachable, keep Master OFF, and capture a
+HA configuration backup. If rollback is needed, stop watering and independently
+verify closure first. Restore the package/bundle from the previously installed
+release or revert the PR in Git, check config, and reload/restart as appropriate.
+If a STOP remains pending, investigate the device rather than clearing the lock to
+make the UI look idle. Recheck all mapped OFF states and schedule configuration
+before enabling Master; there is no firmware change to roll back.
