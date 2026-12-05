@@ -354,7 +354,8 @@ automation:
                     and is_state('input_boolean.irrigation_disable_switches','off')
                     and is_state('input_boolean.irrigation_stop_in_progress','off') %}
                 {% set deadline = state_attr('input_datetime.irrigation_failsafe_deadline','timestamp') | float(0) %}
-                {% if deadline > as_timestamp(now()) %}
+                {% if states('input_datetime.irrigation_failsafe_deadline') not in ['unknown','unavailable','']
+                      and deadline > as_timestamp(now()) %}
                   {% set owned = states('input_text.irrigation_active_switch') %}
                 {% endif %}
               {% endif %}
