@@ -1,4 +1,4 @@
-# Watchdog supervision (0.4.1, unreleased)
+# Watchdog supervision (0.4.1)
 
 The watchdog stays enabled when Master Control is OFF. It listens for startup, automation reload/re-enable and state changes in master, stop ownership, running flags, active output/cycle snapshots, manual backup, deadline, worker/manual/CANCEL scripts, starter `current`, and output mode. General state triggers intentionally include attribute changes.
 
@@ -14,7 +14,7 @@ Reports record the tested HA version and source hashes. A successful virtual OFF
 
 ## Deployment gate
 
-This is an unmerged, unreleased change. Do not copy the full package over an existing customized installation. Before deployment:
+Release 0.4.1 contains this change. Updating an existing installation still requires the checks below. Do not copy the full package over an existing customized installation. Before deployment:
 
 1. Review the exact PR commit and successful CI results, including the target HA version.
 2. Compare the loaded automation and on-disk package with the reviewed baseline; preserve local customizations.
@@ -23,4 +23,4 @@ This is an unmerged, unreleased change. Do not copy the full package over an exi
 5. Obtain approval for the concrete production change and reload plan. Automations reload can affect unrelated in-flight automations; it is not an isolated watchdog restart. Validate the candidate in a separate config before writing it, then validate the live config before an approved reload.
 6. After an approved deployment, read back the loaded watchdog, inspect its trace and verify idle behavior. Roll back by restoring only the saved file and performing the approved reload, not a full HA backup restore.
 
-The current task performs no physical valve operation and does not merge, publish a release or deploy to production.
+The regression fixtures perform no physical valve operation. A release or deployment is not evidence of physical valve closure.
