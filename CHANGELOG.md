@@ -1,5 +1,12 @@
 # Irrigation Garden v2 — changelog
 
+## 0.4.1 — 2026-12-05
+
+- Keep the output watchdog armed with event-driven idle supervision; use five-second waits only while watering, starting, stopping or retaining unresolved state.
+- React to worker/manual completion, master, running flags, active snapshots, backup, deadline, output mode and starter ownership changes. Preserve the cancellation predicate, stop guard, startup cleanup and output acknowledgement rules.
+- Serialize supervision without interrupting CANCEL and retain one queued wake across the final idle check. Add native virtual-valve watchdog regressions and rebuild the installer payload.
+- Validated by native CI on HA 2026.10.2, 2026.11.3 and 2026.12.0. Physical-valve validation is installation-specific. See `docs/WATCHDOG.md` for limits and the deployment gate.
+
 ## 0.4.0 — 2026-11-29
 
 Published as a regular GitHub Release with matching tag, integration manifest and installer version. Select **0.4.0** in Marketplace to follow numbered releases; `main` continues to track development commits. This release includes the changes below since 0.3.0b1.

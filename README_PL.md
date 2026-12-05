@@ -1,5 +1,7 @@
 # Irrigation Garden v2
 
+**Wydanie 0.4.1** optymalizuje nadzór watchdoga w spoczynku, zachowując pierwotny warunek failsafe. Natywne CI obejmuje HA 2026.10.2, 2026.11.3 i 2026.12.0. Zobacz [testy i warunki wdrożenia](docs/WATCHDOG.md).
+
 Modernizacja **oryginalnego [Kloggy / HA-Irrigation-Version2](https://github.com/kloggy/HA-Irrigation-Version2)** sprawdzona na **Home Assistant 2026.10.2 i 2026.11.3**. Zachowano oryginalne pakiety YAML, panel Lovelace, identyfikatory encji i sposób konfigurowania podlewania. Nie jest to nowa integracja zastępująca projekt Kloggy.
 
 Nazwa projektu na GitHubie: **Irrigation Garden v2**. Po instalacji panel nazywa się **Irrigation Garden** po angielsku albo **Podlewanie Ogrodu** po polsku — bez dopisku v2.
@@ -12,7 +14,7 @@ Przypisywanie zaworów i czujników obsługuje wyszukiwanie encji HA po nazwie/I
 
 W HA 2026.11 i nowszym używaj Marketplace. W bazowej wersji 2026.10.2 odpowiedni instalator społecznościowy nazywa się HACS. Nazwy techniczne, np. `hacs.json` i `docs/HACS_INSTALLATION.md`, pozostają bez zmian.
 
-Wersja **[`0.4.0`](https://github.com/andreasg73/Irrigation-Garden-v2/releases/tag/0.4.0)** zawiera dziennik decyzji podlewania i poprawiony panel mobilny ze stale widocznymi przyciskami zasilania i STOP. Odśwież dane repozytorium w Marketplace i wybierz **0.4.0**, zamiast `main`, aby korzystać z numerowanych wydań. Wybór `main` śledzi kod rozwojowy i może wyświetlać skrót commita. Kolejne poprawki otrzymują numery 0.4.1, 0.4.2 itd., a nowe funkcje — np. 0.5.0. [Zasady publikacji](docs/RELEASING.md).
+Wersja **[`0.4.1`](https://github.com/andreasg73/Irrigation-Garden-v2/releases/tag/0.4.1)** zawiera dziennik decyzji podlewania i poprawiony panel mobilny ze stale widocznymi przyciskami zasilania i STOP. Odśwież dane repozytorium w Marketplace i wybierz **0.4.1**, zamiast `main`, aby korzystać z numerowanych wydań. Wybór `main` śledzi kod rozwojowy i może wyświetlać skrót commita. Kolejne poprawki otrzymują numery 0.4.1, 0.4.2 itd., a nowe funkcje — np. 0.5.0. [Zasady publikacji](docs/RELEASING.md).
 
 Repozytorium można dodać w Marketplace jako **niestandardową integrację**. Instalator dostarcza ten sam silnik i panel EN/PL; aktywacja wymaga jednego wpisu YAML. [Instrukcja Marketplace i migracji istniejącej instalacji](docs/HACS_INSTALLATION.md#polski). Projekt nie jest w domyślnym katalogu Marketplace.
 

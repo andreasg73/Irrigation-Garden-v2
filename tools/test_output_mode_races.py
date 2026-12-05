@@ -26,7 +26,11 @@ async def case(name):
    calls.append([call.service,eid]);seen.append({'action':call.service,'entity':eid,'disabled':state('input_boolean.irrigation_disable_switches'),'initialized':state('input_boolean.irrigation_output_mode_initialized'),'at':time.monotonic()})
    if phase=='cancel' and call.service=='turn_off' and not entered.is_set():entered.set();await release.wait()
    h.states.async_set(eid,'on' if call.service=='turn_on' else 'off')
-   if phase=='before_off' and call.service=='turn_on':entered.set()
+   # Hold the ON service after applying its virtual state. Merely setting an
+   # event lets the worker close the output before the polling test injects
+   # the mode change, which is not the before-OFF scenario being asserted.
+   if phase=='before_off' and call.service=='turn_on':
+    entered.set();await release.wait()
  try:
   await wait(lambda:state('input_boolean.irrigation_stop_in_progress')=='off')
   await boolean('master_control_switch',True);await boolean('testing_mode',True);await boolean('disable_switches',False)

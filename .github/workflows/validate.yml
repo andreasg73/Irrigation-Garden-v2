@@ -31,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ha-version: ["2026.10.2", "2026.11.3"]
+        ha-version: ["2026.10.2", "2026.11.3", "2026.12.0"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -46,6 +46,8 @@ jobs:
           source .venv/bin/activate
           python -m pytest tests/hacs -q
           python tools/test_runtime.py
+          python tools/test_watchdog.py
+          python tools/test_shutdown.py
           python tools/test_decisions_runtime.py
           python tools/test_output_mode_races.py
   ui-dom-contracts:
