@@ -91,6 +91,9 @@ views:
         duration_snapshot_changed: Silnik wybrał czas na podstawie innych danych
         output_unavailable: 'Przerwano: przypisane wyjście jest niedostępne'
         output_permission_changed: 'Przerwano: zmieniło się zezwolenie na otwarcie zaworu'
+        output_early_off: 'Przerwano: wyjście wyłączyło się przed końcem czasu sekcji'
+        zone_duration_exceeds_safety_limit: 'Przerwano: czas sekcji po korektach przekracza limit bezpieczeństwa'
+        orphan_output_detected: 'Diagnostyka: wyjście nawadniania włączone bez aktywnego cyklu'
         output_not_on: 'Przerwano: wyjście nie potwierdziło otwarcia'
         output_not_off: 'Przerwano: wyjście nie potwierdziło zamknięcia'
         unknown: Nierozpoznana decyzja
