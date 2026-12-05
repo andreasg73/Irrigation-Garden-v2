@@ -1,5 +1,7 @@
 # Irrigation Garden v2
 
+Zmiana rozwojowa: **0.4.1 (nieopublikowana)** optymalizuje nadzór watchdoga w spoczynku. Ostatnie opublikowane wydanie pozostaje 0.4.0 do zakończenia przeglądu, CI i publikacji. Zobacz [testy i warunki wdrożenia](docs/WATCHDOG.md).
+
 Modernizacja **oryginalnego [Kloggy / HA-Irrigation-Version2](https://github.com/kloggy/HA-Irrigation-Version2)** sprawdzona na **Home Assistant 2026.10.2 i 2026.11.3**. Zachowano oryginalne pakiety YAML, panel Lovelace, identyfikatory encji i sposób konfigurowania podlewania. Nie jest to nowa integracja zastępująca projekt Kloggy.
 
 Nazwa projektu na GitHubie: **Irrigation Garden v2**. Po instalacji panel nazywa się **Irrigation Garden** po angielsku albo **Podlewanie Ogrodu** po polsku — bez dopisku v2.

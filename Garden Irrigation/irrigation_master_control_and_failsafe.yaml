@@ -179,38 +179,96 @@ automation:
         event: shutdown
     action: *irrigation_stop_cleanup
 
-  # Active output has a persisted deadline and can never outlive its worker.
+  # Stay armed in idle; only active/residual work owns a five-second wait.
   - alias: Irrigation Output Watchdog
     id: irrigation_output_watchdog
     initial_state: true
-    mode: single
+    # One runner owns CANCEL. One queued wake closes the final-check/exit race;
+    # changes during a wait wake the runner directly, without cancelling cleanup.
+    mode: queued
+    max: 2
+    max_exceeded: silent
     trigger:
-      - trigger: time_pattern
-        seconds: '/5'
       - trigger: homeassistant
         event: start
-    condition:
-      - condition: state
-        entity_id: input_boolean.irrigation_stop_in_progress
-        state: 'off'
-      - condition: template
-        value_template: >
-          {% set output = states('input_text.irrigation_active_switch') %}
-          {% set deadline = state_attr('input_datetime.irrigation_failsafe_deadline','timestamp') | float(0) %}
-          {% set worker = is_state('script.irrigation_run_a_cycle','on') %}
-          {% set manual = is_state('script.irrigation_run_a_single_zone_on_demand','on') %}
-          {% set starting = state_attr('automation.irrigation_triggered_cycle_start','current') | int(0) > 0 %}
-          {% set running = ['input_boolean.irrigation_cycle1_running',
-                            'input_boolean.irrigation_cycle2_running',
-                            'input_boolean.irrigation_cycle3_running'] | select('is_state','on') | list %}
-          {{ (output.startswith('switch.') and
-                (not worker or not is_state('input_boolean.irrigation_master_control_switch','on')
-                 or deadline <= as_timestamp(now())))
-             or (not worker and not starting and not manual and
-                 (running | length > 0 or states('input_text.irrigation_active_cycle') in ['cycle1','cycle2','cycle3']
-                  or states('input_text.irrigation_single_zone_backup').startswith('{'))) }}
+      # Reload/re-enable must also inspect already-present residual state.
+      - trigger: event
+        event_type: automation_reloaded
+      - trigger: state
+        entity_id: automation.irrigation_output_watchdog
+        to: 'on'
+      - &irrigation_watchdog_state_change
+        trigger: state
+        entity_id:
+          - input_boolean.irrigation_master_control_switch
+          - input_boolean.irrigation_stop_in_progress
+          - input_boolean.irrigation_cycle1_running
+          - input_boolean.irrigation_cycle2_running
+          - input_boolean.irrigation_cycle3_running
+          - input_text.irrigation_active_switch
+          - input_text.irrigation_active_cycle
+          - input_text.irrigation_single_zone_backup
+          - input_datetime.irrigation_failsafe_deadline
+          - script.irrigation_run_a_cycle
+          - script.irrigation_run_a_single_zone_on_demand
+          - script.irrigation_cancel_irrigation
+          # Include attribute changes: current marks the start hand-off.
+          - automation.irrigation_triggered_cycle_start
+          - input_boolean.irrigation_disable_switches
+          - input_boolean.irrigation_output_mode_initialized
     action:
-      - action: script.irrigation_cancel_irrigation
+      - repeat:
+          sequence:
+            # Yield one scheduler turn so sibling start/stop listeners publish
+            # ownership. HA optimizes delay: 0 away (it does not yield).
+            - delay:
+                milliseconds: 1
+            # Preserve the original cancellation predicate and stop guard.
+            - if:
+              - condition: state
+                entity_id: input_boolean.irrigation_stop_in_progress
+                state: 'off'
+              - condition: template
+                value_template: >
+                  {% set output = states('input_text.irrigation_active_switch') %}
+                  {% set deadline = state_attr('input_datetime.irrigation_failsafe_deadline','timestamp') | float(0) %}
+                  {% set worker = is_state('script.irrigation_run_a_cycle','on') %}
+                  {% set manual = is_state('script.irrigation_run_a_single_zone_on_demand','on') %}
+                  {% set starting = state_attr('automation.irrigation_triggered_cycle_start','current') | int(0) > 0 %}
+                  {% set running = ['input_boolean.irrigation_cycle1_running',
+                                    'input_boolean.irrigation_cycle2_running',
+                                    'input_boolean.irrigation_cycle3_running'] | select('is_state','on') | list %}
+                  {{ (output.startswith('switch.') and
+                        (not worker or not is_state('input_boolean.irrigation_master_control_switch','on')
+                         or deadline <= as_timestamp(now())))
+                     or (not worker and not starting and not manual and
+                         (running | length > 0 or states('input_text.irrigation_active_cycle') in ['cycle1','cycle2','cycle3']
+                          or states('input_text.irrigation_single_zone_backup').startswith('{'))) }}
+              then:
+                - action: script.irrigation_cancel_irrigation
+                  # Keep supervision alive after a recoverable service failure.
+                  continue_on_error: true
+            - variables:
+                watchdog_pending: >
+                  {{ states('input_text.irrigation_active_switch').startswith('switch.')
+                     or states('input_text.irrigation_active_cycle') in ['cycle1','cycle2','cycle3']
+                     or states('input_text.irrigation_single_zone_backup').startswith('{')
+                     or is_state('script.irrigation_run_a_cycle','on')
+                     or is_state('script.irrigation_run_a_single_zone_on_demand','on')
+                     or is_state('script.irrigation_cancel_irrigation','on')
+                     or state_attr('automation.irrigation_triggered_cycle_start','current') | int(0) > 0
+                     or is_state('input_boolean.irrigation_stop_in_progress','on')
+                     or ['input_boolean.irrigation_cycle1_running',
+                         'input_boolean.irrigation_cycle2_running',
+                         'input_boolean.irrigation_cycle3_running'] | select('is_state','on') | list | length > 0 }}
+            - if: "{{ watchdog_pending }}"
+              then:
+                - wait_for_trigger:
+                    - *irrigation_watchdog_state_change
+                  timeout:
+                    seconds: 5
+                  continue_on_timeout: true
+          until: "{{ not watchdog_pending }}"
 
   # Preserve the original boolean/API, with a safe FIRST boot and restored mode.
   # Always forcing disabled=true on every restart would prevent emergency OFF.

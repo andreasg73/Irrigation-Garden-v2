@@ -1,5 +1,7 @@
 # Irrigation Garden v2
 
+Development change: **0.4.1 (unreleased)** optimizes watchdog idle supervision. The latest published release remains 0.4.0 until review, CI and release publication complete. See [watchdog validation and deployment](docs/WATCHDOG.md).
+
 Modernization of the **original [Kloggy / HA-Irrigation-Version2](https://github.com/kloggy/HA-Irrigation-Version2)** validated on Home Assistant **2026.10.2 and 2026.11.3**. This is a continuation of the original YAML package and Lovelace dashboard, with their entity IDs and control model preserved.
 
 [Polska instrukcja](README_PL.md) · [Installation](docs/INSTALLATION.md) · [INI translations](docs/TRANSLATIONS.md) · [Changes](CHANGELOG.md) · [Validation](docs/TESTING.md)

@@ -1,5 +1,7 @@
 # Install the original Irrigation Garden through Marketplace
 
+**0.4.1 is unreleased / nieopublikowana.** This branch prepares the watchdog fix; 0.4.0 remains the published Marketplace release. Do not select an unreviewed development commit for physical watering. See [watchdog validation](WATCHDOG.md).
+
 For HA 2026.11+, use Marketplace; on HA 2026.10.2 the community installer is called HACS. Technical paths and filenames retain their historical names. / W HA 2026.11+ używaj Marketplace; w HA 2026.10.2 instalator nazywa się HACS. Techniczne ścieżki i nazwy plików pozostają bez zmian.
 
 [Polski](#polski) · [English](#english)
