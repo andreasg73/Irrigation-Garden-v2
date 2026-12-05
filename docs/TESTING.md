@@ -1,8 +1,14 @@
 # Validation and limits
 
-Baseline: Home Assistant 2026.10.2 / frontend 20260930.4. The package was activated in a live installation with outputs blocked and mapped only to virtual test switches. Full configuration validation, original worker dry-runs, STOP and Master OFF were checked during development. Later localization checks did not change watering settings or mappings.
+## Current validation target
 
-## Home Assistant 2026.11.3 compatibility
+The development branch runs the full native CI job on **Python 3.14 / Home Assistant 2026.12.0**. New deployments target this tested version. Older versions are no longer part of the CI or deployment policy for new changes; this does not add a runtime version restriction. The portable and browserless DOM check jobs are unchanged. Each workflow run establishes results for its own commit.
+
+## Historical validation
+
+Original baseline: Home Assistant 2026.10.2 / frontend 20260930.4. The package was activated in a live installation with outputs blocked and mapped only to virtual test switches. Full configuration validation, original worker dry-runs, STOP and Master OFF were checked during development. Later localization checks did not change watering settings or mappings.
+
+### Home Assistant 2026.11.3
 
 On 2026-11-29, repository revision `69323883292333f582c63e70bfdd54ff808dc374` was checked in an isolated Python 3.14 / Home Assistant 2026.11.3 environment:
 
@@ -10,7 +16,7 @@ On 2026-11-29, repository revision `69323883292333f582c63e70bfdd54ff808dc374` wa
 - `python tools/test_runtime.py`: 19 passed, covering three 16-zone virtual cycles, cleanup, cancellation, dry-run, Master OFF, manual watering and watchdog recovery.
 - Portable publication, localization and decision contracts passed.
 
-These checks did not exercise physical valves or validate rendering in the HA 2026.11 frontend. No irrigation engine change was required by this compatibility review. CI now runs the native installer suite, runtime, decision and output-mode race checks against both 2026.10.2 and 2026.11.3. Each workflow run establishes results only for its own commit.
+These checks did not exercise physical valves or validate rendering in the HA 2026.11 frontend. No irrigation engine change was required by this compatibility review.
 
 ## Portable publication checks
 
@@ -31,7 +37,7 @@ The publication check parses all 29 engine/logging packages, verifies package-re
 
 ## Native isolated fixtures
 
-The native fixture scripts in `tools/test_*.py` (other than localization) require an isolated **Python 3.14 / Home Assistant 2026.10.2 or 2026.11.3** environment. They create local state, use a fixed virtual-switch allowlist and do not load the installation's real MQTT, HTTP, shell or valve integrations. Do not run them in a production HA Python environment.
+The native fixture scripts in `tools/test_*.py` (other than localization) require an isolated **Python 3.14 / Home Assistant 2026.12.0** environment. They create local state, use a fixed virtual-switch allowlist and do not load the installation's real MQTT, HTTP, shell or valve integrations. Do not run them in a production HA Python environment.
 
 Typical isolated invocation:
 
@@ -40,7 +46,9 @@ python tools/prepare_schema_config.py
 python tools/schema_validate.py
 python tools/test_runtime.py
 python tools/test_extended.py
+python tools/test_watchdog.py
 python tools/test_shutdown.py
+python tools/test_decisions_runtime.py
 python tools/test_output_mode_races.py
 ```
 
@@ -57,7 +65,7 @@ Other fixtures cover weather calendars, units, missing data, synchronization, hi
 
 ## Marketplace installation assistant
 
-In an isolated Python 3.14 environment with `homeassistant==2026.10.2 pytest pytest-asyncio` (or `homeassistant==2026.11.3`), run `python -m pytest tests/hacs -q`. The suite validates original-source identity, native package configuration in EN/PL, real config/options flows with frontend setup stubbed, existing state preservation, explicit acknowledgment, active-watering checks, lazy resource loading, interrupted staging/retry and managed-file protection. It does not operate physical valves or claim a completed user migration. CI also rebuilds the deterministic Marketplace bundle and rejects drift from the committed payload.
+In an isolated Python 3.14 environment with `homeassistant==2026.12.0 pytest pytest-asyncio`, run `python -m pytest tests/hacs -q`. The suite validates original-source identity, native package configuration in EN/PL, real config/options flows with frontend setup stubbed, existing state preservation, explicit acknowledgment, active-watering checks, lazy resource loading, interrupted staging/retry and managed-file protection. It does not operate physical valves or claim a completed user migration. CI also rebuilds the deterministic Marketplace bundle and rejects drift from the committed payload.
 
 ## Entity picker and appearance
 
@@ -67,4 +75,4 @@ In an isolated Python 3.14 environment with `homeassistant==2026.10.2 pytest pyt
 
 `node tools/test_weather_diagnostics.cjs` uses the same `happy-dom@21.0.4` dependency. Its 35 programmatic contracts cover source purpose, missing assignments/entities, invalid domains/units/values, rain-contact states, shared read requests, refresh throttling, delayed responses, failed/malformed reads, recovery, and preserving an open editor. Requests are mocked at the read-only API boundary; no real HA report request or physical sensor is exercised by this suite. Actual report-time rendering was checked separately in a live HA installation.
 
-CI runs the portable checks, native installer/frontend suite and both DOM suites. Check the [Actions page](https://github.com/andreasg73/Irrigation-Garden-v2/actions) for the exact commit you intend to install. Passing tests on a previous PR does not establish the result for a newer commit.
+CI runs the portable checks, native installer and engine suites, and DOM suites. Check the [Actions page](https://github.com/andreasg73/Irrigation-Garden-v2/actions) for the exact commit you intend to install. Passing tests on a previous PR does not establish the result for a newer commit.

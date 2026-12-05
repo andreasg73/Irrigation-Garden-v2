@@ -188,6 +188,8 @@ automation:
     mode: queued
     max: 2
     max_exceeded: silent
+    trace:
+      stored_traces: 30
     trigger:
       - trigger: homeassistant
         event: start
@@ -216,6 +218,10 @@ automation:
           - automation.irrigation_triggered_cycle_start
           - input_boolean.irrigation_disable_switches
           - input_boolean.irrigation_output_mode_initialized
+      - &irrigation_watchdog_output_feedback
+        trigger: state
+        entity_id: sensor.irrigation_output_monitor
+        attribute: outputs
     action:
       - repeat:
           sequence:
@@ -248,16 +254,48 @@ automation:
                 - action: script.irrigation_cancel_irrigation
                   # Keep supervision alive after a recoverable service failure.
                   continue_on_error: true
+            # Retry a latched STOP only when the previous executor is idle
+            # and there is something that can progress. A missing-only ledger
+            # waits for feedback or a mode change instead of polling in idle.
             - variables:
-                watchdog_pending: >
-                  {{ states('input_text.irrigation_active_switch').startswith('switch.')
+                stop_can_progress: >-
+                  {% set pending = state_attr('sensor.irrigation_stop_ledger','outputs') or [] %}
+                  {% set physical = is_state('input_boolean.irrigation_disable_switches','off')
+                                    and is_state('input_boolean.irrigation_output_mode_initialized','on') %}
+                  {% set active = states('input_text.irrigation_active_switch') %}
+                  {# The monitor includes both mapping and ledger IDs. New mappings
+                     must be recorded/closed even while every old relay is offline. #}
+                  {% set monitored = state_attr('sensor.irrigation_output_monitor','outputs') or {} %}
+                  {% set newly_mapped = monitored | list | reject('in', pending) | list %}
+                  {% set ns = namespace(feedback=[]) %}
+                  {% for relay in pending %}{% set ns.feedback = ns.feedback + [states(relay)] %}{% endfor %}
+                  {{ is_state('input_boolean.irrigation_stop_in_progress','on')
+                     and (not pending or (physical and
+                          (newly_mapped | length > 0
+                           or 'on' in ns.feedback or ns.feedback | reject('eq', 'off') | list | length == 0
+                           or (active is match('^switch[.][a-z0-9_]+$') and active not in pending)))) }}
+            - if:
+              - condition: template
+                value_template: >-
+                  {% set cancel = states.script.irrigation_cancel_irrigation %}
+                  {% set lock = states.input_boolean.irrigation_stop_in_progress %}
+                  {{ stop_can_progress and cancel is not none and cancel.state == 'off'
+                     and cancel.attributes.get('current', -1) == 0
+                     and as_timestamp(now()) - [as_timestamp(cancel.last_changed), as_timestamp(lock.last_changed)] | max >= 15 }}
+              then:
+                - action: script.irrigation_cancel_irrigation
+                  continue_on_error: true
+            - variables:
+                watchdog_pending: >-
+                  {{ (states('input_text.irrigation_active_switch').startswith('switch.')
+                       and is_state('input_boolean.irrigation_stop_in_progress','off'))
                      or states('input_text.irrigation_active_cycle') in ['cycle1','cycle2','cycle3']
                      or states('input_text.irrigation_single_zone_backup').startswith('{')
                      or is_state('script.irrigation_run_a_cycle','on')
                      or is_state('script.irrigation_run_a_single_zone_on_demand','on')
                      or is_state('script.irrigation_cancel_irrigation','on')
                      or state_attr('automation.irrigation_triggered_cycle_start','current') | int(0) > 0
-                     or is_state('input_boolean.irrigation_stop_in_progress','on')
+                     or (stop_can_progress and is_state('input_boolean.irrigation_stop_in_progress','on'))
                      or ['input_boolean.irrigation_cycle1_running',
                          'input_boolean.irrigation_cycle2_running',
                          'input_boolean.irrigation_cycle3_running'] | select('is_state','on') | list | length > 0 }}
@@ -265,6 +303,7 @@ automation:
               then:
                 - wait_for_trigger:
                     - *irrigation_watchdog_state_change
+                    - *irrigation_watchdog_output_feedback
                   timeout:
                     seconds: 5
                   continue_on_timeout: true
@@ -289,3 +328,115 @@ automation:
       - action: input_boolean.turn_on
         target:
           entity_id: input_boolean.irrigation_output_mode_initialized
+
+  # Diagnostic only. Startup/reload also inspect already-present output state.
+  # A short settle coalesces startup reports and simultaneous relay changes.
+  - alias: Irrigation Orphan Output Observer
+    id: irrigation_orphan_output_observer
+    initial_state: true
+    mode: restart
+    trigger:
+      - trigger: homeassistant
+        event: start
+      - trigger: event
+        event_type: automation_reloaded
+      - trigger: time
+        at: input_datetime.irrigation_failsafe_deadline
+      - trigger: state
+        entity_id: sensor.irrigation_output_monitor
+        attribute: orphaned
+    action:
+      - delay:
+          seconds: 1
+      - variables:
+          orphaned: &irrigation_orphaned_outputs >-
+            {% set ns = namespace(orphaned=[]) %}
+            {% if is_state('input_boolean.irrigation_output_mode_initialized','on')
+                  and is_state('timer.irrigation_service_mode','idle') %}
+              {% set owned = '' %}
+              {% if is_state('script.irrigation_run_a_cycle','on')
+                    and is_state('input_boolean.irrigation_master_control_switch','on')
+                    and is_state('input_boolean.irrigation_disable_switches','off')
+                    and is_state('input_boolean.irrigation_stop_in_progress','off') %}
+                {% set deadline = state_attr('input_datetime.irrigation_failsafe_deadline','timestamp') | float(0) %}
+                {% if states('input_datetime.irrigation_failsafe_deadline') not in ['unknown','unavailable','']
+                      and deadline > as_timestamp(now()) %}
+                  {% set owned = states('input_text.irrigation_active_switch') %}
+                {% endif %}
+              {% endif %}
+              {% set pending = state_attr('sensor.irrigation_stop_ledger','outputs') or [] %}
+              {% for n in range(1,17) %}
+                {% set entity = states('input_text.irrigation_zone' ~ n ~ '_switch_entity_id') | trim %}
+                {% if entity is match('^switch[.][a-z0-9_]+$') and entity != owned
+                     and entity not in ns.orphaned and is_state(entity,'on') %}
+                  {% set ns.orphaned = ns.orphaned + [entity] %}
+                {% endif %}
+              {% endfor %}
+              {% for entity in pending %}
+                {% if entity != owned and entity not in ns.orphaned and is_state(entity,'on') %}
+                  {% set ns.orphaned = ns.orphaned + [entity] %}
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+            {{ ns.orphaned | sort }}
+      - condition: template
+        value_template: "{{ orphaned | length > 0 }}"
+      - event: irrigation_decision
+        event_data:
+          reason: orphan_output_detected
+          outputs: "{{ orphaned }}"
+          action: diagnostic_only
+
+# Follow configuration and still-pending outputs from previous mappings.
+# No wildcard event listener or idle time polling.
+template:
+  - sensor:
+      - name: Irrigation Output Monitor
+        unique_id: irrigation_output_monitor
+        default_entity_id: sensor.irrigation_output_monitor
+        state: "monitoring"
+        attributes:
+          outputs: >-
+            {% set ns = namespace(outputs={}) %}
+            {% for n in range(1,17) %}
+              {% set entity = states('input_text.irrigation_zone' ~ n ~ '_switch_entity_id') | trim %}
+              {% if entity is match('^switch[.][a-z0-9_]+$') and entity not in ns.outputs %}
+                {% set ns.outputs = dict(ns.outputs, **{entity: states(entity)}) %}
+              {% endif %}
+            {% endfor %}
+            {% for entity in state_attr('sensor.irrigation_stop_ledger','outputs') or [] %}
+              {% if entity not in ns.outputs %}
+                {% set ns.outputs = dict(ns.outputs, **{entity: states(entity)}) %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.outputs }}
+          orphaned: *irrigation_orphaned_outputs
+
+# Optional explicit maintenance; not restored following a HA restart. It only
+# suppresses diagnostics and inhibits new package-owned physical watering.
+timer:
+  irrigation_service_mode:
+    name: Irrigation Service Window
+    duration: "00:40:00"
+    restore: false
+
+script:
+  irrigation_begin_service_mode:
+    alias: Irrigation Begin Service Window
+    mode: single
+    sequence:
+      - condition: state
+        entity_id: input_boolean.irrigation_master_control_switch
+        state: 'off'
+      - condition: state
+        entity_id: input_boolean.irrigation_stop_in_progress
+        state: 'off'
+      - condition: state
+        entity_id: script.irrigation_run_a_cycle
+        state: 'off'
+      - condition: state
+        entity_id: timer.irrigation_service_mode
+        state: 'idle'
+      - action: timer.start
+        target:
+          entity_id: timer.irrigation_service_mode

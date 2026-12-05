@@ -91,6 +91,9 @@ views:
         duration_snapshot_changed: The engine selected a time using different inputs
         output_unavailable: 'Interrupted: the assigned output is unavailable'
         output_permission_changed: 'Interrupted: permission to open the valve changed'
+        output_early_off: 'Interrupted: the output switched off before the zone timer ended'
+        zone_duration_exceeds_safety_limit: 'Interrupted: adjusted zone duration exceeds the safety limit'
+        orphan_output_detected: 'Diagnostic: irrigation output is on without an active run'
         output_not_on: 'Interrupted: the output did not confirm opening'
         output_not_off: 'Interrupted: the output did not confirm closing'
         unknown: Unrecognized decision

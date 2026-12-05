@@ -1,6 +1,6 @@
-# Installation — Home Assistant 2026.10.2 baseline
+# Installation — Home Assistant 2026.12.0
 
-This guide covers manual installation of the original YAML packages and compiled Lovelace UI. For the Marketplace installation assistant, use the [Marketplace installation and migration guide](HACS_INSTALLATION.md). Both routes install the same engine; choose one package include route.
+This guide covers manual installation of the original YAML packages and compiled Lovelace UI. For the Marketplace installation assistant, use the [Marketplace installation and migration guide](HACS_INSTALLATION.md). Both routes install the same engine; choose one package include route. Home Assistant **2026.12.0** is the current tested target for new deployments. See the [validation scope](TESTING.md) for historical results and limitations.
 
 ## Before installing
 

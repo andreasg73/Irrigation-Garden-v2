@@ -38,6 +38,8 @@ script:
                   or is_state(states('input_text.irrigation_active_switch'),'off')) }}
       - variables:
           physical_run: "{{ is_state('input_boolean.irrigation_disable_switches','off') }}"
+      - condition: template
+        value_template: "{{ not physical_run or is_state('timer.irrigation_service_mode','idle') }}"
       - action: input_text.set_value
         target:
           entity_id: input_text.irrigation_active_cycle
@@ -132,6 +134,26 @@ script:
                 physical: "{{ physical_run }}"
                 expected: "{{ decision_expected }}"
                 output: "{{ irrigation_zone_entity }}"
+
+            # Apply the opt-in safety limit to the final, adjusted duration.
+            # Do not silently shorten the selected watering dose.
+            - variables:
+                zone_cap_seconds: "{{ (states('input_number.irrigation_max_effective_zone_minutes') | int(0)) * 60 }}"
+            - if:
+                - condition: template
+                  value_template: "{{ zone_cap_seconds > 0 and zone_seconds > zone_cap_seconds }}"
+              then:
+                - event: irrigation_decision
+                  continue_on_error: true
+                  event_data:
+                    reason: zone_duration_exceeds_safety_limit
+                    cycle: "{{ cycle }}"
+                    zone: "{{ repeat.index }}"
+                    seconds: "{{ zone_seconds }}"
+                    maximum: "{{ zone_cap_seconds }}"
+                    physical: "{{ physical_run }}"
+                - stop: Effective zone duration exceeds the configured safety limit
+                  error: true
 
             #=== Write To Log
             - action: script.irrigation_write_to_log
@@ -254,6 +276,7 @@ script:
                           - condition: template
                             value_template: >
                               {{ physical_run
+                                 and is_state('timer.irrigation_service_mode','idle')
                                  and is_state('input_boolean.irrigation_master_control_switch','on')
                                  and is_state('input_boolean.irrigation_stop_in_progress','off')
                                  and is_state('input_boolean.irrigation_' ~ cycle ~ '_running','on') }}
@@ -273,6 +296,7 @@ script:
                               - condition: template
                                 value_template: >
                                   {{ not (physical_run
+                                     and is_state('timer.irrigation_service_mode','idle')
                                      and is_state('input_boolean.irrigation_disable_switches','off')
                                      and is_state('input_boolean.irrigation_output_mode_initialized','on')
                                      and is_state('input_boolean.irrigation_master_control_switch','on')
@@ -316,23 +340,37 @@ script:
                               - stop: Output did not confirm ON
                                 error: true
 
-                    #=== Wait for the timer to end
-                    #===
-                    #=== As of v2022.04 timers resume after a restart so this would be better than a wait_template
-                    # - wait_for trigger:
-                    #     - platform: event
-                    #       event_type: timer.finished
-                    #       event_data:
-                    #         entity_id: >
-                    #           {{ 'timer.irrigation_zone' ~ repeat.index ~ '_timer' }}
-
+                    - variables:
+                        zone_timer: "{{ 'timer.irrigation_zone' ~ repeat.index ~ '_timer' }}"
+                    # Wake for the timer or loss of the confirmed physical ON.
                     - wait_template: >
-                        {% set entity_id = 'timer.irrigation_zone' ~ repeat.index ~ '_timer' %}
-                        {{ is_state(entity_id, 'idle') }}
+                        {{ is_state(zone_timer, 'idle')
+                           or (physical_run and not is_state(irrigation_zone_entity, 'on')) }}
                       timeout:
-                        seconds: >
-                          {{ zone_seconds + 10 }}
+                        seconds: "{{ zone_seconds + 10 }}"
                       continue_on_timeout: true
+                    - variables:
+                        observed_output_state: "{{ states(irrigation_zone_entity) if physical_run else 'simulation' }}"
+                    - if:
+                        - condition: template
+                          value_template: >
+                            {{ physical_run and not is_state(zone_timer, 'idle')
+                               and observed_output_state != 'on' }}
+                      then:
+                        - event: irrigation_decision
+                          continue_on_error: true
+                          event_data:
+                            reason: "{{ 'output_early_off' if observed_output_state == 'off' else 'output_unavailable' }}"
+                            cycle: "{{ cycle }}"
+                            zone: "{{ repeat.index }}"
+                            output: "{{ irrigation_zone_entity }}"
+                            output_state: "{{ observed_output_state }}"
+                        # Master OFF owns CANCEL; it stops this worker before final OFF.
+                        - action: input_boolean.turn_off
+                          target:
+                            entity_id: input_boolean.irrigation_master_control_switch
+                        - stop: Output lost its confirmed ON state before the zone timer ended
+                          error: true
 
                     #=== Stop Watering; disabled switches means no output calls, including OFF.
                     - if:

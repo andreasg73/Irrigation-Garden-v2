@@ -8,6 +8,8 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import logging
+import subprocess
+import sys
 from pathlib import Path
 import tempfile
 import time
@@ -177,12 +179,14 @@ async def campaign():
         h.states.async_set('switch.kloggy_fixture_zone1','unavailable')
         await text('active_switch','switch.kloggy_fixture_zone1')
         first=len(calls)
-        await until(lambda: len(calls)>first,2)
-        first=len(calls)
-        await until(lambda: len(calls)>first,7)
-        check('communication.retry_and_retention', state('input_text.irrigation_active_switch')=='switch.kloggy_fixture_zone1')
+        await until(lambda: state('input_boolean.irrigation_stop_in_progress') == 'on', 2)
+        await asyncio.sleep(5.3)
+        check('communication.no_blind_retry_and_snapshot_retention',
+              state('input_text.irrigation_active_switch') == 'switch.kloggy_fixture_zone1'
+              and len(calls) == first)
         faults.clear()
-        await until(lambda: state('input_text.irrigation_active_switch')=='',7)
+        h.states.async_set('switch.kloggy_fixture_zone1', 'on')
+        await until(lambda: state('input_text.irrigation_active_switch')=='', 24)
         check('communication.recovery', state('switch.kloggy_fixture_zone1')=='off')
         await until(quiet)
         # The serialized runner must survive a recoverable CANCEL service error.
@@ -263,3 +267,5 @@ if __name__=='__main__':
     logging.basicConfig(level=logging.WARNING)
     with sandbox_network(), patch.object(Template,'async_render',counted_render):
         asyncio.run(main())
+    # Keep the new virtual-relay regression suite under the existing native CI runner.
+    subprocess.run([sys.executable, str(Path(__file__).with_name('test_safety_reconciliation.py'))], check=True)

@@ -1,12 +1,12 @@
 # Irrigation Garden v2
 
-**Release 0.4.1** optimizes watchdog idle supervision while preserving the original failsafe predicate. Native CI covers HA 2026.10.2, 2026.11.3 and 2026.12.0. See [watchdog validation and deployment](docs/WATCHDOG.md).
+**Release 0.4.1** optimizes watchdog idle supervision while preserving the original failsafe predicate. The development branch runs native CI on Home Assistant **2026.12.0** only. See [watchdog validation and deployment](docs/WATCHDOG.md).
 
-Modernization of the **original [Kloggy / HA-Irrigation-Version2](https://github.com/kloggy/HA-Irrigation-Version2)** validated on Home Assistant **2026.10.2 and 2026.11.3**. This is a continuation of the original YAML package and Lovelace dashboard, with their entity IDs and control model preserved.
+Modernization of the **original [Kloggy / HA-Irrigation-Version2](https://github.com/kloggy/HA-Irrigation-Version2)**. This is a continuation of the original YAML package and Lovelace dashboard, with their entity IDs and control model preserved.
 
 [Polska instrukcja](README_PL.md) · [Installation](docs/INSTALLATION.md) · [INI translations](docs/TRANSLATIONS.md) · [Changes](CHANGELOG.md) · [Validation](docs/TESTING.md)
 
-**Numbered release 0.4.1.** Back up an existing installation and validate it on virtual valves before migrating physical outputs. Version 2026.10.2 remains the original baseline; isolated backend checks also passed on 2026.11.3 (see [validation scope](docs/TESTING.md)); this is not a claim of compatibility with every future release or every hardware configuration.
+**Numbered release 0.4.1.** Back up an existing installation and validate it on virtual valves before migrating physical outputs. Use Home Assistant 2026.12.0 as the current tested target for new deployments. Older results are historical; they do not establish compatibility for new changes. CI does not validate physical installations or newer HA versions automatically. See [validation scope](docs/TESTING.md).
 
 Search HA entities by name/ID when assigning valves and sensors, and switch the original panel between light/dark appearance with its header button. [Entity selection and appearance](docs/ENTITY_PICKER_AND_APPEARANCE.md).
 
@@ -14,7 +14,7 @@ Search HA entities by name/ID when assigning valves and sensors, and switch the 
 
 ## Installation through Marketplace
 
-For HA 2026.11 and later, use Marketplace. On the 2026.10.2 baseline, the corresponding community installer is named HACS. Technical filenames such as `hacs.json` and `docs/HACS_INSTALLATION.md` retain their names.
+Use Marketplace on the current tested target. Technical filenames such as `hacs.json` and `docs/HACS_INSTALLATION.md` retain their historical names.
 
 Version **[`0.4.1`](https://github.com/andreasg73/Irrigation-Garden-v2/releases/tag/0.4.1)** includes the watering decision journal and mobile controls that keep power and STOP visible. Refresh repository data in Marketplace and choose **0.4.1**, rather than `main`, to follow numbered releases. Selecting `main` tracks development commits and can display a short commit hash. Patch releases use 0.4.1, 0.4.2, etc.; new functionality increments the minor version, for example 0.5.0. See [release procedure](docs/RELEASING.md).
 

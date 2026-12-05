@@ -21,16 +21,25 @@ def source(path, before=False):
     return normalize(obj)
 
 class Decisions(unittest.TestCase):
-    def test_worker_keeps_every_existing_control_action(self):
+    def test_worker_keeps_permission_order_and_rejects_before_on(self):
         path='Garden Irrigation/irrigation_run_a_cycle.yaml'
-        before=source(path,True)['script']['irrigation_run_a_cycle']
-        after=source(path)['script']['irrigation_run_a_cycle']
-        def strip(obj):
-            if isinstance(obj,list):
-                return [strip(v) for v in obj if not (isinstance(v,dict) and (v.get('event')=='irrigation_decision' or ('variables' in v and all(k.startswith('decision_') for k in v['variables']))))]
-            if isinstance(obj,dict):return {k:strip(v) for k,v in obj.items()}
-            return obj
-        self.assertEqual(before,strip(after))
+        after=source(path)['script']['irrigation_run_a_cycle']['sequence']
+        zone=next(a['repeat']['sequence'] for a in after if 'repeat' in a)
+        cap=next(i for i,item in enumerate(zone)
+                 if any(action.get('event_data',{}).get('reason') == 'zone_duration_exceeds_safety_limit'
+                        for action in item.get('then',[])))
+        branch=next(i for i,item in enumerate(zone) if 'choose' in item)
+        self.assertLess(cap, branch)
+        seq=zone[branch]['choose'][0]['sequence']
+        zone_on=next(item['choose'][0]['sequence'] for item in seq
+                     if any(a.get('action')=='switch.turn_on'
+                            for block in item.get('choose',[]) for a in block.get('sequence',[])))
+        self.assertEqual([a.get('action') for a in zone_on if a.get('action')][:3],
+                         ['input_datetime.set_datetime','input_text.set_value','switch.turn_on'])
+        guard=next(a['if'][0]['value_template'] for a in zone_on if 'if' in a)
+        for helper in ('irrigation_service_mode','irrigation_master_control_switch',
+                       'irrigation_stop_in_progress','irrigation_disable_switches'):
+            self.assertIn(helper, guard)
 
     def test_schedule_native_admission_and_final_guards_unchanged(self):
         path='Garden Irrigation/irrigation_triggered.yaml'
@@ -44,12 +53,23 @@ class Decisions(unittest.TestCase):
         self.assertEqual(next(a for a in action if a.get('if',[{}])[0].get('condition')=='not')['if'][0]['conditions'],[final])
         self.assertEqual(action[1]['then'][-1],{'stop':'Scheduled attempt rejected'})
 
-    def test_cancel_journals_only_after_all_existing_safety_actions(self):
+    def test_cancel_quiesces_workers_and_only_releases_after_off_confirmation(self):
         path='Garden Irrigation/irrigation_cancel.yaml'
-        before=source(path,True)['script']['irrigation_cancel_irrigation']['sequence']
-        after=source(path)['script']['irrigation_cancel_irrigation']['sequence']
-        self.assertEqual(after[:-1],before)
-        self.assertEqual(after[-1]['then'][0]['event'],'irrigation_decision')
+        stop=source(path)['script']['irrigation_cancel_irrigation']
+        self.assertEqual(stop['mode'], 'single')
+        actions=stop['sequence']
+        self.assertEqual(next(a for a in actions if a.get('action') == 'input_boolean.turn_on')['target']['entity_id'], 'input_boolean.irrigation_stop_in_progress')
+        def index(predicate):
+            return next(i for i,a in enumerate(actions) if predicate(a))
+        abort=index(lambda a: a.get('action') == 'script.turn_off')
+        relay=index(lambda a: 'switch.turn_off' in json.dumps(a))
+        unlock=index(lambda a: a.get('action') == 'input_boolean.turn_off'
+                     and a.get('target',{}).get('entity_id') == 'input_boolean.irrigation_stop_in_progress')
+        journal=index(lambda a: a.get('then') and a['then'][0].get('event') == 'irrigation_decision')
+        self.assertLess(abort, relay)
+        self.assertLess(relay, unlock)
+        self.assertLess(unlock, journal)
+        self.assertTrue(any("reject('is_state','off')" in json.dumps(a) for a in actions[relay:unlock]))
 
     def test_snapshot_formula_matches_independent_math(self):
         sequence=source('Garden Irrigation/irrigation_run_a_cycle.yaml')['script']['irrigation_run_a_cycle']['sequence']

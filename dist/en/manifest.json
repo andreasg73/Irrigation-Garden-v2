@@ -7,7 +7,7 @@
     "localize_lovelace.py": "1bb5f970f89c373a2f9254d6bd9426d254400caea32abcc56e6e86c262ac66db",
     "build_i18n_release.py": "0c7b9ffa64cd2692c50e61e5f33da32d8c293cfe99165da6189892d0fb7388ed",
     "enhance_lovelace.py": "3be8d1acf9afeae28cc110247ce52d807e17a7d48a3990425601b11dd1c7fc7f",
-    "decision_labels.py": "22206bad29b23609d80f2d894cabc49549c8ab217af9166e5aaec9e6658e1848"
+    "decision_labels.py": "86ddf40cc222f4b9223d806ac06e9c84ae5cb7d7fc018f42f607918a57a298a7"
   },
   "target": "Original kloggy/HA-Irrigation-Version2; localized original Lovelace",
   "language": "en",
@@ -263,18 +263,18 @@
     }
   ],
   "catalogs": {
-    "en.ini": "fa83c2c740b682269212bc192eec3f8a69b9a123d1a9124921b6a850c94d4a24"
+    "en.ini": "f8bbfc9e5b220982f841a44bb006280144d27021b787b85bd08bd1d93f5aa22c"
   },
-  "semantic_sha256": "9c08cbac91001cf3e3a9ed421c074264884ebe7b832d4f77299e4931633fc7e6",
+  "semantic_sha256": "7cc7465b87cd0e8841d9fc6dc922f7a25dd74b26747615cab100f7900d8ed934",
   "english_semantic_sha256": "4c8173179eef5538570dbd337db8308caf5942259ee55a7d542ea8dc627baf35",
   "generated": {
-    "irrigation_dashboard.json": {
-      "bytes": 1166732,
-      "sha256": "c0b46a7f3446c2947ff92d0d4e8af533208749fa3aafc66d78a81c656bc4a596"
-    },
     "irrigation_dashboard.yaml": {
-      "bytes": 824304,
-      "sha256": "15f9baf56a80280cd57064cb1de8cc31a12b9a33d8159d1d99603918cc34da0a"
+      "bytes": 824596,
+      "sha256": "4f1a76c842103d2d89be63dc2aa220ae3fcf6421336b5ddfd21284124443ceec"
+    },
+    "irrigation_dashboard.json": {
+      "bytes": 1167003,
+      "sha256": "43ffa3dde00c48fe98f6a98854bc4a4127bbaf8bb19b8be9c1087eb73debb3ae"
     }
   },
   "checks": {
@@ -306,7 +306,7 @@
   },
   "localization": {
     "language": "en",
-    "catalog_messages": 326,
+    "catalog_messages": 329,
     "fallback_keys": [],
     "changed_fields": 0
   },

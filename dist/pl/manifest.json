@@ -7,7 +7,7 @@
     "localize_lovelace.py": "1bb5f970f89c373a2f9254d6bd9426d254400caea32abcc56e6e86c262ac66db",
     "build_i18n_release.py": "0c7b9ffa64cd2692c50e61e5f33da32d8c293cfe99165da6189892d0fb7388ed",
     "enhance_lovelace.py": "3be8d1acf9afeae28cc110247ce52d807e17a7d48a3990425601b11dd1c7fc7f",
-    "decision_labels.py": "22206bad29b23609d80f2d894cabc49549c8ab217af9166e5aaec9e6658e1848"
+    "decision_labels.py": "86ddf40cc222f4b9223d806ac06e9c84ae5cb7d7fc018f42f607918a57a298a7"
   },
   "target": "Original kloggy/HA-Irrigation-Version2; localized original Lovelace",
   "language": "pl",
@@ -263,19 +263,19 @@
     }
   ],
   "catalogs": {
-    "en.ini": "fa83c2c740b682269212bc192eec3f8a69b9a123d1a9124921b6a850c94d4a24",
-    "pl.ini": "965a17df31573fc4054d0ee1b006f92ef3aab61188212f42d1be9090b941a230"
+    "en.ini": "f8bbfc9e5b220982f841a44bb006280144d27021b787b85bd08bd1d93f5aa22c",
+    "pl.ini": "c1367e0a9ea09a541c12b1abea672f7a5c201bf6377182fb9c229900da85f03a"
   },
-  "semantic_sha256": "a0ca4fdd9b3b97bbc3923880cf57baf7fa96b5ee8f2f6451bcf11451748d2e98",
+  "semantic_sha256": "f20063a51ce94af6c30bb35e87fc1c0a8b4e9a2e7a4eafd11afb8fd63a2b1956",
   "english_semantic_sha256": "4c8173179eef5538570dbd337db8308caf5942259ee55a7d542ea8dc627baf35",
   "generated": {
-    "irrigation_dashboard.json": {
-      "bytes": 2770094,
-      "sha256": "ac060fdfbd70ef9b3fac39272f01921a53fc3fc1b09567200565df5c6b2af51e"
-    },
     "irrigation_dashboard.yaml": {
-      "bytes": 2615494,
-      "sha256": "86c0ff0f376ae138810268bc16a38b5a19b5a5ca499488cde0985a6608abff99"
+      "bytes": 2615801,
+      "sha256": "52fc761b813fc0b869ec742fd9c62261d884b9aa50e27c36fdb7815d0845fb7c"
+    },
+    "irrigation_dashboard.json": {
+      "bytes": 2770380,
+      "sha256": "ef715a42cff3737793391a8dcda2c32443f3d5a9e877dc436fa6d9d2eb1bc9a4"
     }
   },
   "checks": {
@@ -307,8 +307,8 @@
   },
   "localization": {
     "language": "pl",
-    "catalog_messages": 326,
-    "translated_messages": 326,
+    "catalog_messages": 329,
+    "translated_messages": 329,
     "fallback_keys": [],
     "changed_fields": 1036,
     "changed_paths": [
