@@ -43,7 +43,8 @@ The regression fixtures perform no physical valve operation. A release or deploy
   the full STOP obligation, including configured but missing switches, the captured
   output, and already-tracked IDs even if their mappings change. Missing/unknown/
   unavailable are never acknowledged as OFF and are not commanded blindly.
-  The retry waits for feedback when only disconnected outputs remain. A bad or
+  The retry waits for feedback when only disconnected outputs remain, but a
+  newly mapped relay wakes reconciliation even if all previous outputs are offline. A bad or
   retired mapping can intentionally leave STOP pending; verify the physical output
   independently and restore reliable state reporting rather than clearing the guard.
 - Switching to simulation dispatches no switch calls and does not erase the ledger

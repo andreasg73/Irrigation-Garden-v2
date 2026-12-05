@@ -263,11 +263,16 @@ automation:
                   {% set physical = is_state('input_boolean.irrigation_disable_switches','off')
                                     and is_state('input_boolean.irrigation_output_mode_initialized','on') %}
                   {% set active = states('input_text.irrigation_active_switch') %}
+                  {# The monitor includes both mapping and ledger IDs. New mappings
+                     must be recorded/closed even while every old relay is offline. #}
+                  {% set monitored = state_attr('sensor.irrigation_output_monitor','outputs') or {} %}
+                  {% set newly_mapped = monitored | list | reject('in', pending) | list %}
                   {% set ns = namespace(feedback=[]) %}
                   {% for relay in pending %}{% set ns.feedback = ns.feedback + [states(relay)] %}{% endfor %}
                   {{ is_state('input_boolean.irrigation_stop_in_progress','on')
                      and (not pending or (physical and
-                          ('on' in ns.feedback or ns.feedback | reject('eq', 'off') | list | length == 0
+                          (newly_mapped | length > 0
+                           or 'on' in ns.feedback or ns.feedback | reject('eq', 'off') | list | length == 0
                            or (active is match('^switch[.][a-z0-9_]+$') and active not in pending)))) }}
             - if:
               - condition: template

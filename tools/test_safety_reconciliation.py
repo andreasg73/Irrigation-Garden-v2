@@ -359,6 +359,44 @@ class SafetyReconciliation(unittest.IsolatedAsyncioTestCase):
         self.assertIn(["turn_off", ZONE2], self.calls)
         self.assertFalse(any(action == "turn_on" for action, _ in self.calls))
 
+    async def test_watchdog_closes_returning_output_while_other_remains_unavailable(self):
+        await self.boot()
+        await self.set_text("zone1_switch_entity_id", ZONE1)
+        await self.set_boolean("disable_switches", False)
+        for valve in (ZONE1, ZONE2):
+            self.hass.states.async_set(valve, "unavailable")
+        await self.stop_with_pending({ZONE1})
+        self.assertEqual(self.pending(), {ZONE1})
+        first = len(self.calls)
+        lock_transitions = []
+
+        def observe_lock(event):
+            if event.data["entity_id"] == LATCH:
+                new = event.data.get("new_state")
+                lock_transitions.append(new.state if new else None)
+
+        # The assertion covers any brief OFF, not just the final lock state.
+        self.hass.bus.async_listen("state_changed", observe_lock)
+        # ZONE2 is newly mapped during a STOP whose ledger contains only
+        # unavailable ZONE1. Old recovery that inspected only the ledger
+        # could never see ZONE2 return ON.
+        await self.set_text("zone2_switch_entity_id", ZONE2)
+        self.assertEqual(self.pending(), {ZONE1})
+        self.assertEqual(self.state(ZONE2), "unavailable")
+        self.hass.states.async_set(ZONE2, "on")
+        # No manual CANCEL, additional mapping changes, or feedback from ZONE1.
+        await self.until(lambda: self.state(ZONE2) == "off"
+                         and self.state(CANCEL) == "off", timeout=29)
+        await self.hass.async_block_till_done()
+        self.assertIn(["turn_off", ZONE2], self.calls[first:])
+        self.assertNotIn(["turn_off", ZONE1], self.calls[first:])
+        self.assertEqual(self.state(ZONE1), "unavailable")
+        self.assertEqual(self.state(LATCH), "on")
+        self.assertIn(ZONE1, self.pending())
+        self.assertNotIn("off", lock_transitions)
+        self.assertNotIn(None, lock_transitions)
+        self.assertFalse(any(action == "turn_on" for action, _ in self.calls))
+
     async def test_concurrent_deadline_master_off_and_stop_stop_worker_first(self):
         await self.boot()
         await self.configure_cycle(testing=True)
@@ -367,42 +405,79 @@ class SafetyReconciliation(unittest.IsolatedAsyncioTestCase):
                          and self.state(ZONE_TIMER) == "active")
         first = len(self.calls)
         boundaries = []
+        feedback_during_cancel = []
+        entered = asyncio.Event()
+        release = asyncio.Event()
+
+        def observe_feedback(event):
+            if event.data["entity_id"] == ZONE2:
+                old = event.data.get("old_state")
+                new = event.data.get("new_state")
+                feedback_during_cancel.append((
+                    old.state if old else None, new.state if new else None,
+                    self.state(CANCEL), self.state(LATCH),
+                ))
 
         async def observe(ids):
             # Published state changes can lag real worker cancellation.
             worker = self.hass.data["script"].get_entity(WORKER)
             cancel = self.hass.data["script"].get_entity(CANCEL)
             boundaries.extend((entity, worker.is_on, cancel.is_on) for entity in ids)
+            if ZONE1 in ids and not entered.is_set():
+                entered.set()
+                await release.wait()
 
+        self.hass.bus.async_listen("state_changed", observe_feedback)
         with self.before_off(observe):
-            await asyncio.gather(
+            signals = asyncio.gather(
                 self.call("input_datetime", "set_datetime", entity_id=DEADLINE,
                           timestamp=time.time() - 3),
                 self.set_boolean("master_control_switch", False),
                 self.call("script", "turn_on", entity_id=CANCEL),
             )
+            try:
+                # The first physical OFF is blocked inside CANCEL. Inject and
+                # observe both distinct transitions before releasing that call.
+                await self.until(entered.is_set)
+                self.assertEqual(self.state(CANCEL), "on")
+                self.assertEqual(self.state(LATCH), "on")
+                self.assertEqual(self.state(ZONE2), "off")
+                self.hass.states.async_set(ZONE2, "unavailable")
+                await self.until(lambda: ("off", "unavailable", "on", "on")
+                                 in feedback_during_cancel)
+                self.hass.states.async_set(ZONE2, "on")
+                await self.until(lambda: ("unavailable", "on", "on", "on")
+                                 in feedback_during_cancel)
+                self.assertNotIn(["turn_off", ZONE2], self.calls[first:])
+            finally:
+                release.set()
+                await asyncio.wait_for(signals, timeout=24)
             await self.until(lambda: self.state(MASTER) == self.state(WORKER)
                              == self.state(CANCEL) == self.state(LATCH) == "off"
                              and self.state(ZONE_TIMER) == "idle"
-                             and self.state(ZONE1) == "off" and not self.pending())
+                             and self.state(ZONE1) == self.state(ZONE2) == "off"
+                             and not self.pending())
 
         self.assertTrue(boundaries)
         self.assertTrue(all(not worker and cancel for _, worker, cancel in boundaries),
                         boundaries)
+        self.assertIn(["turn_off", ZONE2], self.calls[first:])
         self.assertFalse(any(action == "turn_on" for action, _ in self.calls[first:]))
         self.assertNotIn(["turn_on", ZONE2], self.calls)
 
-    async def test_orphan_diagnostic_reclassifies_live_owner_when_deadline_expires(self):
+    async def start_ownership_diagnostic_worker(self):
         await self.boot()
-        # Disable only the watchdog; the read-only observer must operate
-        # independently while the virtual worker remains on.
-        await self.call("automation", "turn_off", entity_id=WATCHDOG, stop_actions=True)
         await self.configure_cycle(testing=True)
-        # Master ON rearms owned automations, so stop it again before opening.
+        # Master ON arms the watchdog. Disable only that automation to verify
+        # the read-only observer independently while the virtual worker runs.
         await self.call("automation", "turn_off", entity_id=WATCHDOG, stop_actions=True)
         await self.set_boolean("cycle3_running", True)
         await self.until(lambda: self.state(ZONE1) == "on"
                          and self.state(ZONE_TIMER) == "active")
+        self.assertEqual(self.state(WATCHDOG), "off")
+
+    async def test_orphan_diagnostic_reclassifies_live_owner_when_deadline_expires(self):
+        await self.start_ownership_diagnostic_worker()
         first = len(self.calls)
         deadline = int(time.time()) + 4
         await self.call("input_datetime", "set_datetime", entity_id=DEADLINE,
@@ -415,6 +490,27 @@ class SafetyReconciliation(unittest.IsolatedAsyncioTestCase):
         await self.until(lambda: any(ZONE1 in row.get("outputs", [])
                                      for row in self.report(ORPHAN)), timeout=9)
         self.assertGreaterEqual(time.time(), deadline - .1)
+        self.assertEqual(self.state(WORKER), "on")
+        self.assertEqual(self.state(ZONE1), "on")
+        self.assertEqual(self.calls[first:], [])
+
+    async def test_unavailable_deadline_cannot_retain_ownership_with_stale_timestamp(self):
+        await self.start_ownership_diagnostic_worker()
+        await self.until(lambda: self.attribute("sensor.irrigation_output_monitor",
+                                                "orphaned") == [])
+        old = self.hass.states.get(DEADLINE)
+        self.assertIsNotNone(old)
+        self.assertGreater(float(old.attributes["timestamp"]), time.time() + 10)
+        self.assertFalse(self.report(ORPHAN))
+        self.assertEqual(self.state(WORKER), "on")
+        self.assertEqual(self.state(MASTER), "on")
+        first = len(self.calls)
+
+        self.hass.states.async_set(DEADLINE, "unavailable", dict(old.attributes))
+        self.assertEqual(self.attribute(DEADLINE, "timestamp"), old.attributes["timestamp"])
+        await self.until(lambda: any(ZONE1 in row.get("outputs", [])
+                                     for row in self.report(ORPHAN)))
+        self.assertLess(time.time(), float(old.attributes["timestamp"]))
         self.assertEqual(self.state(WORKER), "on")
         self.assertEqual(self.state(ZONE1), "on")
         self.assertEqual(self.calls[first:], [])
