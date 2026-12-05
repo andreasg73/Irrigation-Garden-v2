@@ -7,8 +7,8 @@ input_boolean:
     name: Irrigation Output Mode Initialized
 
   irrigation_stop_in_progress:
+    # Restore a pending STOP across a restart. Missing prior state defaults OFF.
     name: Irrigation Stop In Progress
-    initial: false
 
   irrigation_testing_mode:
     name: Irrigation Testing Mode
@@ -25,6 +25,9 @@ input_boolean:
 #=== Input Texts
 #================
 input_text:
+  irrigation_stop_resume_entrypoints:
+    name: Irrigation Stop Resume Entrypoints
+    max: 150
   irrigation_active_switch:
     name: Irrigation Active Output Snapshot
     max: 255
@@ -74,6 +77,14 @@ input_text:
 #=== Input Numbers
 #==================
 input_number:
+  irrigation_max_effective_zone_minutes:
+    name: Irrigation Maximum Effective Zone Minutes (0 disables)
+    min: 0
+    max: 120
+    step: 1
+    mode: box
+    unit_of_measurement: min
+    icon: mdi:timer-alert-outline
 
   irrigation_pause_between_zones_in_seconds: 
     name: Pause Between Zones In Seconds

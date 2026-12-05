@@ -188,6 +188,8 @@ automation:
     mode: queued
     max: 2
     max_exceeded: silent
+    trace:
+      stored_traces: 30
     trigger:
       - trigger: homeassistant
         event: start
@@ -216,6 +218,10 @@ automation:
           - automation.irrigation_triggered_cycle_start
           - input_boolean.irrigation_disable_switches
           - input_boolean.irrigation_output_mode_initialized
+      - &irrigation_watchdog_output_feedback
+        trigger: state
+        entity_id: sensor.irrigation_output_monitor
+        attribute: outputs
     action:
       - repeat:
           sequence:
@@ -248,6 +254,30 @@ automation:
                 - action: script.irrigation_cancel_irrigation
                   # Keep supervision alive after a recoverable service failure.
                   continue_on_error: true
+            # Do not unlock a failed STOP to retry. Once CANCEL has actually
+            # finished, re-enter its same single-mode executor with the lock on.
+            # Back off between attempts even if relays keep reporting changes.
+            - if:
+              - condition: state
+                entity_id: input_boolean.irrigation_stop_in_progress
+                state: 'on'
+              - condition: template
+                value_template: >-
+                  {% set cancel = states.script.irrigation_cancel_irrigation %}
+                  {% set lock = states.input_boolean.irrigation_stop_in_progress %}
+                  {% set mapped = state_attr('sensor.irrigation_output_monitor', 'outputs') or {} %}
+                  {% set snapshot = states('input_text.irrigation_active_switch') %}
+                  {% set outputs = dict(mapped, **{snapshot: states(snapshot)}) if snapshot.startswith('switch.') else mapped %}
+                  {% set feedback = outputs.values() | list %}
+                  {{ cancel is not none and cancel.state == 'off'
+                     and cancel.attributes.get('current', -1) == 0
+                     and as_timestamp(now()) - [as_timestamp(cancel.last_changed), as_timestamp(lock.last_changed)] | max >= 15
+                     and (not is_state('input_boolean.irrigation_disable_switches','off')
+                          or 'on' in feedback
+                          or feedback | reject('eq', 'off') | list | length == 0) }}
+              then:
+                - action: script.irrigation_cancel_irrigation
+                  continue_on_error: true
             - variables:
                 watchdog_pending: >
                   {{ states('input_text.irrigation_active_switch').startswith('switch.')
@@ -265,6 +295,7 @@ automation:
               then:
                 - wait_for_trigger:
                     - *irrigation_watchdog_state_change
+                    - *irrigation_watchdog_output_feedback
                   timeout:
                     seconds: 5
                   continue_on_timeout: true
@@ -289,3 +320,97 @@ automation:
       - action: input_boolean.turn_on
         target:
           entity_id: input_boolean.irrigation_output_mode_initialized
+
+  # Diagnostic only. Startup/reload also inspect already-present output state.
+  # A short settle coalesces startup reports and simultaneous relay changes.
+  - alias: Irrigation Orphan Output Observer
+    id: irrigation_orphan_output_observer
+    initial_state: true
+    mode: restart
+    trigger:
+      - trigger: homeassistant
+        event: start
+      - trigger: event
+        event_type: automation_reloaded
+      - trigger: state
+        entity_id: sensor.irrigation_output_monitor
+        attribute: orphaned
+    action:
+      - delay:
+          seconds: 1
+      - variables:
+          orphaned: "{{ state_attr('sensor.irrigation_output_monitor', 'orphaned') or [] }}"
+      - condition: template
+        value_template: "{{ orphaned | length > 0 }}"
+      - event: irrigation_decision
+        event_data:
+          reason: orphan_output_detected
+          outputs: "{{ orphaned }}"
+          action: diagnostic_only
+
+# A state-based template follows the actual mapped entities. No periodic idle
+# poll, wildcard event listener, or hardcoded controller IDs.
+template:
+  - sensor:
+      - name: Irrigation Output Monitor
+        unique_id: irrigation_output_monitor
+        default_entity_id: sensor.irrigation_output_monitor
+        state: "monitoring"
+        attributes:
+          outputs: >-
+            {% set ns = namespace(outputs={}) %}
+            {% for n in range(1,17) %}
+              {% set entity = states('input_text.irrigation_zone' ~ n ~ '_switch_entity_id') | trim %}
+              {% if entity is match('^switch\\.[a-z0-9_]+$') and entity not in ns.outputs %}
+                {% set ns.outputs = dict(ns.outputs, **{entity: states(entity)}) %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.outputs }}
+          orphaned: >-
+            {% set ns = namespace(orphaned=[]) %}
+            {% if is_state('input_boolean.irrigation_output_mode_initialized','on')
+                  and is_state('timer.irrigation_service_mode','idle') %}
+              {% set owned = states('input_text.irrigation_active_switch')
+                             if is_state('script.irrigation_run_a_cycle','on')
+                                and is_state('input_boolean.irrigation_master_control_switch','on')
+                                and is_state('input_boolean.irrigation_disable_switches','off')
+                                and is_state('input_boolean.irrigation_stop_in_progress','off')
+                             else '' %}
+              {% for n in range(1,17) %}
+                {% set entity = states('input_text.irrigation_zone' ~ n ~ '_switch_entity_id') | trim %}
+                {% if entity is match('^switch\\.[a-z0-9_]+$') and entity != owned
+                     and entity not in ns.orphaned and is_state(entity,'on') %}
+                  {% set ns.orphaned = ns.orphaned + [entity] %}
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+            {{ ns.orphaned }}
+
+# Optional explicit maintenance; not restored following a HA restart. It only
+# suppresses diagnostics and inhibits new package-owned physical watering.
+timer:
+  irrigation_service_mode:
+    name: Irrigation Service Window
+    duration: "00:40:00"
+    restore: false
+
+script:
+  irrigation_begin_service_mode:
+    alias: Irrigation Begin Service Window
+    mode: single
+    sequence:
+      - condition: state
+        entity_id: input_boolean.irrigation_master_control_switch
+        state: 'off'
+      - condition: state
+        entity_id: input_boolean.irrigation_stop_in_progress
+        state: 'off'
+      - condition: state
+        entity_id: script.irrigation_run_a_cycle
+        state: 'off'
+      - condition: state
+        entity_id: timer.irrigation_service_mode
+        state: 'idle'
+      - action: timer.start
+        target:
+          entity_id: timer.irrigation_service_mode
