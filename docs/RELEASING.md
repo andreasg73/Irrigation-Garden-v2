@@ -6,7 +6,7 @@ For every release:
 
 1. Update `custom_components/irrigation_garden/manifest.json` and `const.py` to the same version. Update the changelog, README files and installation guide.
 2. If engine or dashboard sources changed, rebuild both language dashboards and `bundle.zip` with the existing build tools.
-3. Open a pull request and wait for every validation job to pass, including both supported HA versions. Merge it into `main`.
+3. Open a pull request and wait for every validation job to pass, including the current stable HA version. Merge it into `main`.
 4. Publish a GitHub Release with a tag matching the version, pinned to the tested merge commit. Mark regular releases as Latest. Use Pre-release only for beta versions.
 5. Confirm the release tag's manifest and installer version agree and the release contains the tested payload. Keep older tags/releases for rollback.
 

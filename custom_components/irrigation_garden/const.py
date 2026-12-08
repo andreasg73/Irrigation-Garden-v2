@@ -1,6 +1,6 @@
 """Constants for the installer of the original Irrigation Garden packages."""
 DOMAIN = "irrigation_garden"
-VERSION = "0.4.1"
+VERSION = "0.4.2"
 TITLE = "Irrigation Garden"
 INSTALL_DIR = "irrigation_garden"
 ISSUE_SETUP = "package_activation"

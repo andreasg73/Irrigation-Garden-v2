@@ -1,4 +1,4 @@
-# Watchdog supervision (0.4.1)
+# Watchdog supervision and STOP reconciliation
 
 The watchdog stays enabled when Master Control is OFF. It listens for startup, automation reload/re-enable and state changes in master, stop ownership, running flags, active output/cycle snapshots, manual backup, deadline, worker/manual/CANCEL scripts, starter `current`, and output mode. General state triggers intentionally include attribute changes.
 
@@ -8,13 +8,13 @@ Master OFF and shutdown still use the same serial CANCEL executor. An unresolved
 
 ## Validation
 
-`python tools/test_watchdog.py` loads the real engine in a disposable native HA fixture with allowlisted virtual valve services. Run in an isolated environment with networking disabled. It covers idle OFF/ON, active polling, event and elapsed-time deadlines, worker/manual failure, backup and residual flags, stop release, unavailable output/retry, recoverable CANCEL failure, repeated start/stop and restored startup state. Existing runtime, shutdown and output-mode suites cover the interacting engine paths. Current CI and support target HA 2026.12.0; older results below are historical and do not impose a runtime version gate.
+`python tools/test_watchdog.py` loads the real engine in a disposable native HA fixture with allowlisted virtual valve services. Run in an isolated environment with networking disabled. It covers idle OFF/ON, active polling, event and elapsed-time deadlines, worker/manual failure, backup and residual flags, stop release, unavailable output/retry, recoverable CANCEL failure, repeated start/stop and restored startup state. Existing runtime, shutdown and output-mode suites cover the interacting engine paths. Current CI and support target HA 2026.12.1; older results below are historical and do not impose a runtime version gate.
 
 Reports record the tested HA version and source hashes. A successful virtual OFF action validates HA control flow, not physical water flow. Seeded crash-restoration tests exercise HA helper restoration; they do not prove that every helper update was durably saved before sudden power loss.
 
 ## Deployment gate
 
-Release 0.4.1 contains this change. Updating an existing installation still requires the checks below. Do not copy the full package over an existing customized installation. Before deployment:
+Release 0.4.1 introduced event-driven idle supervision; release 0.4.2 adds the STOP reconciliation described below. Updating an existing installation still requires the checks below. Do not copy the full package over an existing customized installation. Before deployment:
 
 1. Review the exact PR commit and successful CI results, including the target HA version.
 2. Compare the loaded automation and on-disk package with the reviewed baseline; preserve local customizations.

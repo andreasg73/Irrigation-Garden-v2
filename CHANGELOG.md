@@ -1,5 +1,12 @@
 # Irrigation Garden v2 — changelog
 
+## 0.4.2 - 2026-12-08
+
+- Package the safety fixes from PR #11: a durable STOP ledger survives lost entities, remapping, HA restart and simulation. One CANCEL executor retries STOP and releases the latch only after every required output reports OFF.
+- Keep event-driven idle monitoring and the existing queue settings; retain 30 watchdog traces. Diagnose orphan outputs and detect premature shutdowns.
+- Add an optional effective zone-runtime limit and expiring service mode, without changing ESPHome protection. No installation-specific mapping or limit is shipped.
+- Run the full native regression suite on HA 2026.12.1 with virtual outputs. Existing users should preserve their configuration and follow the deployment checks in `docs/WATCHDOG.md`.
+
 ## 0.4.1 — 2026-12-05
 
 - Keep the output watchdog armed with event-driven idle supervision; use five-second waits only while watering, starting, stopping or retaining unresolved state.
