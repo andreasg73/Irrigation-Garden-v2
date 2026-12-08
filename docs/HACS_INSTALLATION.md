@@ -1,8 +1,8 @@
 # Install the original Irrigation Garden through Marketplace
 
-**0.4.1** includes event-driven watchdog idle supervision / zawiera zdarzeniowy nadzór watchdoga w spoczynku. Before updating an active installation, follow [watchdog deployment checks](WATCHDOG.md).
+**0.4.2** includes durable STOP reconciliation and diagnostic output monitoring / zawiera trwałe potwierdzanie STOP i diagnostykę wyjść. Before updating an active installation, follow [watchdog deployment checks](WATCHDOG.md).
 
-For new deployments, use Marketplace on the current tested target, Home Assistant **2026.12.0**. Technical paths and filenames retain their historical names. / Do nowych wdrożeń używaj Marketplace na aktualnie testowanej wersji Home Assistant **2026.12.0**. Techniczne ścieżki i nazwy plików pozostają bez zmian.
+For new deployments, use Marketplace on the current tested target, Home Assistant **2026.12.1**. Technical paths and filenames retain their historical names. / Do nowych wdrożeń używaj Marketplace na aktualnie testowanej wersji Home Assistant **2026.12.1**. Techniczne ścieżki i nazwy plików pozostają bez zmian.
 
 [Polski](#polski) · [English](#english)
 
@@ -10,11 +10,11 @@ For new deployments, use Marketplace on the current tested target, Home Assistan
 
 ### Co instaluje Marketplace
 
-To **ten sam opublikowany silnik i oryginalny panel** Irrigation Garden v2: 29 pakietów YAML, gotowy panel EN/PL i te same identyfikatory `irrigation_*`. Integracja `irrigation_garden` jest pomocnikiem instalacji. Nie zastępuje silnika innym sterownikiem. Wersja pomocnika: **0.4.1**. Testy starszych wydań HA opisano w [zakresie walidacji](TESTING.md); nie potwierdzają one zgodności nowych zmian.
+To **ten sam opublikowany silnik i oryginalny panel** Irrigation Garden v2: 29 pakietów YAML, gotowy panel EN/PL i te same identyfikatory `irrigation_*`. Integracja `irrigation_garden` jest pomocnikiem instalacji. Nie zastępuje silnika innym sterownikiem. Wersja pomocnika: **0.4.2**. Testy starszych wydań HA opisano w [zakresie walidacji](TESTING.md); nie potwierdzają one zgodności nowych zmian.
 
 Repozytorium dodaje się jako **niestandardowe repozytorium Marketplace**, typ **Integration**. Nie jest to deklaracja przyjęcia projektu do domyślnego katalogu Marketplace. Marketplace pobiera integrację wraz z kompletnym pakietem silnika i panelu. Od 0.2.0b1 pomocnik udostępnia też moduł wyszukiwania encji i jasnego/ciemnego wyglądu oraz rejestruje tylko własny zasób Lovelace (listy YAML pozostają ręczne). Zobacz [nowe kontrolki](ENTITY_PICKER_AND_APPEARANCE.md). Jednorazowe włączenie pakietów YAML wymaga wpisu w konfiguracji HA. Nie edytujemy automatycznie `configuration.yaml` ani `.storage`.
 
-Gałąź domyślna to **`main`**. Numerowane [wydanie GitHub Release **0.4.1**](https://github.com/andreasg73/Irrigation-Garden-v2/releases/tag/0.4.1) zawiera scalone poprawki, dziennik decyzji, stale widoczne przyciski zasilania i STOP, wyszukiwanie encji, jasny/ciemny wygląd oraz diagnostykę pogody. Odśwież dane repozytorium w Marketplace i wybierz **0.4.1**; nie trzeba włączać wersji beta. Wybór `main` nadal oznacza bieżący commit rozwojowy i może pokazywać skrót zamiast numeru. Zobacz [źródła i diagnostykę pogody](../Weather%20Sensors.md#polski).
+Gałąź domyślna to **`main`**. Numerowane [wydanie GitHub Release **0.4.2**](https://github.com/andreasg73/Irrigation-Garden-v2/releases/tag/0.4.2) zawiera scalone poprawki, dziennik decyzji, stale widoczne przyciski zasilania i STOP, wyszukiwanie encji, jasny/ciemny wygląd oraz diagnostykę pogody. Odśwież dane repozytorium w Marketplace i wybierz **0.4.2**; nie trzeba włączać wersji beta. Wybór `main` nadal oznacza bieżący commit rozwojowy i może pokazywać skrót zamiast numeru. Zobacz [źródła i diagnostykę pogody](../Weather%20Sensors.md#polski).
 
 ### Pierwsza instalacja
 
@@ -60,11 +60,11 @@ Usunięcie integracji albo pobrania Marketplace **nie usuwa aktywnych pakietów,
 
 ### What Marketplace installs
 
-The installer delivers **the same published original engine and dashboard**: 29 YAML packages, compiled EN/PL dashboards and unchanged `irrigation_*` IDs. It is an installation assistant, not a replacement controller. Assistant version **0.4.1**. See the [validation scope](TESTING.md) for historical test results; they do not establish compatibility of new changes on older HA versions.
+The installer delivers **the same published original engine and dashboard**: 29 YAML packages, compiled EN/PL dashboards and unchanged `irrigation_*` IDs. It is an installation assistant, not a replacement controller. Assistant version **0.4.2**. See the [validation scope](TESTING.md) for historical test results; they do not establish compatibility of new changes on older HA versions.
 
 Use this repository as a Marketplace **custom repository**, category **Integration**. This does not imply acceptance into Marketplace's default catalog. One explicit YAML package include is required; global configuration and `.storage` are never automatically edited.
 
-The default branch is **`main`**. The numbered [GitHub Release **0.4.1**](https://github.com/andreasg73/Irrigation-Garden-v2/releases/tag/0.4.1) contains the merged fixes, decision journal, permanent power and STOP controls, searchable entity assignment, light/dark appearance and weather diagnostics. Refresh repository data in Marketplace and select **0.4.1**; beta releases do not need to be enabled. Selecting `main` still tracks development commits and can display a commit hash. See [weather sources and diagnostics](../Weather%20Sensors.md#english).
+The default branch is **`main`**. The numbered [GitHub Release **0.4.2**](https://github.com/andreasg73/Irrigation-Garden-v2/releases/tag/0.4.2) contains the merged fixes, decision journal, permanent power and STOP controls, searchable entity assignment, light/dark appearance and weather diagnostics. Refresh repository data in Marketplace and select **0.4.2**; beta releases do not need to be enabled. Selecting `main` still tracks development commits and can display a commit hash. See [weather sources and diagnostics](../Weather%20Sensors.md#english).
 
 ### Installation
 
@@ -96,4 +96,4 @@ For rollback, with watering stopped, point the packages entry directly at a reta
 
 ### Validation scope
 
-The current CI job uses HA **2026.12.0** with the real YAML loader, native `check_config` and config/options flow manager. They cover original-source equality, migration state preservation, explicit acknowledgment, active-watering refusal, resource collection loading, language updates, edited-file protection, invalid ZIPs, path/symlink boundaries and interrupted commits. Frontend servers and real devices are not started in flow tests. No claim of a completed Marketplace download or physical migration on a user's HA instance follows from these local tests.
+The current CI job uses HA **2026.12.1** with the real YAML loader, native `check_config` and config/options flow manager. They cover original-source equality, migration state preservation, explicit acknowledgment, active-watering refusal, resource collection loading, language updates, edited-file protection, invalid ZIPs, path/symlink boundaries and interrupted commits. Frontend servers and real devices are not started in flow tests. No claim of a completed Marketplace download or physical migration on a user's HA instance follows from these local tests.

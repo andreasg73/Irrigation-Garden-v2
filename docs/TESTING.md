@@ -2,7 +2,7 @@
 
 ## Current validation target
 
-The development branch runs the full native CI job on **Python 3.14 / Home Assistant 2026.12.0**. New deployments target this tested version. Older versions are no longer part of the CI or deployment policy for new changes; this does not add a runtime version restriction. The portable and browserless DOM check jobs are unchanged. Each workflow run establishes results for its own commit.
+The development branch runs the full native CI job on **Python 3.14 / Home Assistant 2026.12.1**. New deployments target this tested version. Older versions are no longer part of the CI or deployment policy for new changes; this does not add a runtime version restriction. The portable and browserless DOM check jobs are unchanged. Each workflow run establishes results for its own commit.
 
 ## Historical validation
 
@@ -37,7 +37,7 @@ The publication check parses all 29 engine/logging packages, verifies package-re
 
 ## Native isolated fixtures
 
-The native fixture scripts in `tools/test_*.py` (other than localization) require an isolated **Python 3.14 / Home Assistant 2026.12.0** environment. They create local state, use a fixed virtual-switch allowlist and do not load the installation's real MQTT, HTTP, shell or valve integrations. Do not run them in a production HA Python environment.
+The native fixture scripts in `tools/test_*.py` (other than localization) require an isolated **Python 3.14 / Home Assistant 2026.12.1** environment. They create local state, use a fixed virtual-switch allowlist and do not load the installation's real MQTT, HTTP, shell or valve integrations. Do not run them in a production HA Python environment.
 
 Typical isolated invocation:
 
@@ -65,7 +65,7 @@ Other fixtures cover weather calendars, units, missing data, synchronization, hi
 
 ## Marketplace installation assistant
 
-In an isolated Python 3.14 environment with `homeassistant==2026.12.0 pytest pytest-asyncio`, run `python -m pytest tests/hacs -q`. The suite validates original-source identity, native package configuration in EN/PL, real config/options flows with frontend setup stubbed, existing state preservation, explicit acknowledgment, active-watering checks, lazy resource loading, interrupted staging/retry and managed-file protection. It does not operate physical valves or claim a completed user migration. CI also rebuilds the deterministic Marketplace bundle and rejects drift from the committed payload.
+In an isolated Python 3.14 environment with `homeassistant==2026.12.1 pytest pytest-asyncio`, run `python -m pytest tests/hacs -q`. The suite validates original-source identity, native package configuration in EN/PL, real config/options flows with frontend setup stubbed, existing state preservation, explicit acknowledgment, active-watering checks, lazy resource loading, interrupted staging/retry and managed-file protection. It does not operate physical valves or claim a completed user migration. CI also rebuilds the deterministic Marketplace bundle and rejects drift from the committed payload.
 
 ## Entity picker and appearance
 
